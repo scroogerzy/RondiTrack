@@ -1,11 +1,10 @@
-﻿// Keep long UI expressions readable; avoid awkward line breaks.
-// ignore_for_file: lines_longer_than_80_chars
+// Keep long UI expressions readable; avoid awkward line breaks.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ronditrack_mobile/core/layout/window_class.dart';
-import 'package:ronditrack_mobile/core/money/cents.dart';
 import 'package:ronditrack_mobile/core/theme/rondi_status_colors.dart';
+import 'package:ronditrack_mobile/core/widgets/failure_notice.dart';
 import 'package:ronditrack_mobile/features/home/domain/home_models.dart';
 import 'package:ronditrack_mobile/features/home/presentation/home_controller.dart';
 import 'package:ronditrack_mobile/features/navigation/app_routes.dart';
@@ -66,24 +65,16 @@ class StokvelDetailScreen extends ConsumerWidget {
     AsyncValue<StokvelDetail?> detail,
   ) => detail.when(
     loading: () => const Center(child: CircularProgressIndicator()),
-    error: (error, stack) => Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text('We could not load this stokvel.'),
-          TextButton(
-            onPressed: () => ref.invalidate(stokvelDetailProvider(stokvelId)),
-            child: const Text('Retry'),
-          ),
-        ],
-      ),
+    error: (error, stack) => FailureNotice(
+      error: error,
+      onRetry: () => ref.invalidate(stokvelDetailProvider(stokvelId)),
     ),
     data: (item) {
-      if (item == null) return const Center(child: Text('Stokvel not found.'));
-      final role = StokvelRole.fromApi(item.homeItem.role);
+      if (item == null) return const Center(child: Text('Not found'));
+      final role = item.homeItem.role;
       final actions = availableActions(
         role: role,
-        cycleStatus: CycleStatus.fromApi(item.currentCycle?.status ?? ''),
+        cycleStatus: item.currentCycle?.status ?? CycleStatus.unknown,
         contributionStatus: ContributionStatus.unknown,
         hasOwnContribution: item.hasOwnContribution,
       );
@@ -97,7 +88,7 @@ class StokvelDetailScreen extends ConsumerWidget {
             item.homeItem.name,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-          Text('Your role: ${item.homeItem.role}'),
+          Text('Your role: ${item.homeItem.role.label}'),
           const SizedBox(height: 16),
           const Text('Current cycle'),
           if (item.currentCycle case final cycle?)
@@ -113,7 +104,7 @@ class StokvelDetailScreen extends ConsumerWidget {
                     ),
                     Builder(
                       builder: (context) {
-                        final status = CycleStatus.fromApi(cycle.status);
+                        final status = cycle.status;
                         final pair = switch (status) {
                           CycleStatus.open => (
                             statusColors.openBackground,
@@ -142,11 +133,9 @@ class StokvelDetailScreen extends ConsumerWidget {
                       },
                     ),
                     Text(
-                      'Collected: ${Cents(cycle.totalCollectedCents).formatEnZa()}',
+                      'Collected: ${cycle.totalCollectedCents.formatEnZa()}',
                     ),
-                    Text(
-                      'Amount due: ${Cents(cycle.amountDueCents).formatEnZa()}',
-                    ),
+                    Text('Amount due: ${cycle.amountDueCents.formatEnZa()}'),
                     FilledButton.tonal(
                       onPressed: () => StokvelCycleRoute(
                         id: stokvelId,
@@ -173,7 +162,7 @@ class StokvelDetailScreen extends ConsumerWidget {
                     .split(' ')
                     .first,
               ),
-              trailing: Text(Cents(contribution.amountCents).formatEnZa()),
+              trailing: Text(contribution.amountCents.formatEnZa()),
             ),
           const SizedBox(height: 16),
           Text(
@@ -188,7 +177,11 @@ class StokvelDetailScreen extends ConsumerWidget {
             ListTile(
               title: Text(action.label),
               leading: const Icon(Icons.lock_outline),
-              subtitle: const Text('Preview only in the fake-data assignment.'),
+              subtitle: Text(
+                action == StokvelAction.pay
+                    ? 'Record a contribution for this cycle.'
+                    : 'Available to your membership role.',
+              ),
             ),
         ],
       );

@@ -10,7 +10,7 @@ _StokvelHomeItem _$StokvelHomeItemFromJson(Map<String, dynamic> json) =>
     _StokvelHomeItem(
       stokvelId: json['stokvelId'] as String,
       name: json['name'] as String,
-      role: json['role'] as String,
+      role: $enumDecode(_$StokvelRoleEnumMap, json['role']),
       currentCycle: (json['currentCycle'] as num?)?.toInt(),
       amountPaidThisCycleCents: const CentsJsonConverter().fromJson(
         (json['amountPaidThisCycleCents'] as num).toInt(),
@@ -30,7 +30,7 @@ Map<String, dynamic> _$StokvelHomeItemToJson(_StokvelHomeItem instance) =>
     <String, dynamic>{
       'stokvelId': instance.stokvelId,
       'name': instance.name,
-      'role': instance.role,
+      'role': _$StokvelRoleEnumMap[instance.role]!,
       'currentCycle': instance.currentCycle,
       'amountPaidThisCycleCents': const CentsJsonConverter().toJson(
         instance.amountPaidThisCycleCents,
@@ -41,6 +41,13 @@ Map<String, dynamic> _$StokvelHomeItemToJson(_StokvelHomeItem instance) =>
       'nextPayoutDateUtc': instance.nextPayoutDateUtc?.toIso8601String(),
       'arrearsCents': const CentsJsonConverter().toJson(instance.arrearsCents),
     };
+
+const _$StokvelRoleEnumMap = {
+  StokvelRole.member: 'member',
+  StokvelRole.treasurer: 'treasurer',
+  StokvelRole.chairperson: 'chairperson',
+  StokvelRole.unknown: 'unknown',
+};
 
 _HomeResponse _$HomeResponseFromJson(Map<String, dynamic> json) =>
     _HomeResponse(

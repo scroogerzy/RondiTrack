@@ -39,7 +39,7 @@ void main() {
     container.read(fakeAuthProvider.notifier).signIn('lerato@example.com');
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Stokvels'));
+    await tester.tap(find.byTooltip('Stokvels'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Ubuntu Savings Club'), findsOneWidget);

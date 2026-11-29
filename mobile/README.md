@@ -25,8 +25,8 @@ Contract source: `contract/openapi-v1.json`, read against API commit
 - `nextPayoutDateUtc` is nullable and represented as a date-time instant, not
   a date-only value.
 - Capstone personas: Lerato Dlamini (`lerato@example.com`) is Treasurer of
-  Ubuntu Savings Club and Member of Mzanzi Monthly Stokvel; Sipho Ndlovu
-  (`sipho@example.com`) is a Member of Ubuntu Savings Club; Thabo Mokoena
+  Ubuntu Savings Club and Member of Mzanzi Monthly Stokvel; Sibusiso Ndlovu
+  (`sibusiso@example.com`) is a Member of Ubuntu Savings Club; Thabo Mokoena
   (`thabo@example.com`) has no memberships. These fake personas are used only
   by the mobile capstone demo.
 - Record contribution route: `POST /api/v1/stokvels/{stokvelId}/cycles/{cycleId}/contributions`;
@@ -153,9 +153,9 @@ acceptance tests are complete.
 |---|---|---|---|---|
 | `/home` | Home tab | Sign-in, then Home | Not applicable | Previous platform route / Home root |
 | `/stokvels` | Stokvel list tab | Sign-in, then Home | Empty list | Home branch root |
-| `/stokvels/:id` | Stokvel detail, Stokvels tab | Sign-in, then Home | `Stokvel not found.` (same as unknown ID) | Stokvel list |
-| `/stokvels/:id/cycles/:cycleId` | Cycle detail nested under stokvel | Sign-in, then Home | `Cycle not found.` | Parent stokvel detail |
-| `/stokvels/:id/cycles/:cycleId/payout-order` | Server-ordered payout rotation | Sign-in, then Home | `Payout order not found.` | Parent cycle detail |
+| `/stokvels/:id` | Stokvel detail, Stokvels tab | Sign-in, then Home | `Not found` (same as unknown ID) | Stokvel list |
+| `/stokvels/:id/cycles/:cycleId` | Cycle detail nested under stokvel | Sign-in, then Home | `Not found` | Parent stokvel detail |
+| `/stokvels/:id/cycles/:cycleId/payout-order` | Server-ordered payout rotation | Sign-in, then Home | `Not found` | Parent cycle detail |
 | `/activity` | Activity tab | Sign-in, then Home | Empty activity | Activity root |
 | `/profile` | Profile tab | Sign-in, then Home | Not applicable | Profile root |
 | `/join/:code` | Invite preview outside the shell | Sign-in, then the remembered invite | Invite preview is shown; joining is a fake demo action | Previous in-app address, or Home after cold-start sign-in |
@@ -168,7 +168,7 @@ Widgets navigate with generated typed route objects; no `Navigator.push` or raw 
 
 `authRedirect` is a pure function and is unit tested without a widget. Signed-out navigation is sent to `/sign-in`. Only a safe, internal `/join/:code` path is stored in the sign-in query. After sign-in the router refreshes through `refreshListenable` and returns to that invite. Any external URL, malformed path or non-invite destination is discarded and lands on `/home`. Signing out changes the auth provider, refreshes the router and sends the user to sign-in; protected pages cannot be revisited with Back.
 
-The fake sign-in accepts `lerato@example.com`, `sipho@example.com` and `thabo@example.com`. Lerato has Treasurer and Member memberships in separate stokvels; Sipho is a Member; Thabo has no memberships. The persona switcher is built only when `APP_ENV=dev`; it is absent in staging and production. The fake repository selects the matching seeded persona from auth state. The join button is a local demo action only; Week 11 will replace it with the API workflow.
+The fake sign-in accepts `lerato@example.com`, `sibusiso@example.com` and `thabo@example.com`. Lerato has Treasurer and Member memberships in separate stokvels; Sibusiso is a Member; Thabo is a Member of Ubuntu Savings Club. The persona switcher is built only when `APP_ENV=dev`; it is absent in staging and production. The fake repository selects the matching seeded persona from auth state. The join button is a local demo action only; Week 11 will replace it with the API workflow.
 
 ## Deep links
 
@@ -274,6 +274,191 @@ The payout view reads the existing measured status pairs from `RondiStatusColors
 - The provider family key is a stable Dart record `(stokvelId, cycleId)`. It watches persona-scoped home membership before loading data, so another persona receives not-found and auth changes rebuild the provider.
 - The API owns ordering, recipient selection, amount and date.
 
-## Remaining live integration
+## Assignment 10.1 implementation baseline
 
-This assignment ZIP uses the fake payout repository for the mobile screen. The API endpoint and contract are implemented, but a live HTTP repository and Treasurer POST action still need to be connected when the app's API client/auth transport is introduced. Do not present the disabled demo action as a completed live payout workflow.
+The fake repositories and presentation architecture documented in this section
+were the Week 10 baseline. Assignment 11.1 below adds the API-backed transport,
+repositories, authentication, payout action and fake/API switch without moving
+Dio or wire DTOs into domain or presentation code.
+
+# Assignment 11.1 — Real Data
+
+## Contract notes (API contract snapshot)
+
+Contract file: `mobile/contract/openapi-v1.json`. The snapshot must be byte-for-byte
+identical to the API repository's `openapi/v1.json`. Record the exact API commit
+used for this assignment before opening the pull request:
+
+```powershell
+git -C <path-to-api-repository> rev-parse HEAD
+```
+
+**API commit used for the final review: `FILL_IN_FROM_API_CHECKOUT`**. The source
+archive used while preparing this mobile change does not contain the API Git
+metadata, so this value must be captured from the actual API checkout; it must
+not be guessed.
+
+1. **Pagination.** `nextPageToken` is a required string. An empty string (`""`)
+   means the page is finished. Continuation tokens are bound to the stokvel,
+   cycle, filters and sort settings; reusing a token with different parameters
+   is rejected with `400 Bad Request`. The data-layer `ApiPageCursor` converts
+   the empty string to the domain meaning “no next page”.
+2. **Stale writes.** The API uses the integer `Version` field on versioned
+   resources and returns `409 Conflict` for a stale version. The mobile domain
+   keeps the returned version unchanged. No ETag or `412` convention is used by
+   this contract.
+3. **Exact wire values.** Membership roles are `Member`, `Treasurer`, and
+   `Chairperson`. Cycle statuses are `Open`, `Closed`, and `PaidOut`.
+   Payout-order entries use `next`, `upcoming`, and `paid`; the mobile mapper
+   maps any unrecognised future value to `unknown`. `ContributionResponse` has
+   no status property. Unknown values never grant privileged actions.
+4. **Authentication lifetime.** The refresh cookie is named `refresh_token`.
+   Access tokens last 15 minutes; refresh tokens last 7 days. Refresh-token
+   reuse revokes the token family and has no grace window. This assignment's
+   access token is held in memory only. The refresh cookie is held in an
+   in-memory cookie jar only; neither is written to persistent storage.
+5. **Correlation IDs.** The API returns `X-Correlation-ID` in the response
+   header. The ProblemDetails OpenAPI schema does not declare the dynamic
+   `correlationId` extension consistently, so the Failure mapper checks the raw
+   response body and then the response header. Logs contain the ID but no
+   request headers, cookies, query values or bodies.
+6. **Membership and role authorization.** A caller who is not a member gets
+   `404 Not Found` on membership-protected stokvel/cycle routes, indistinguishably
+   from an unknown resource. A member without the required Treasurer role gets
+   `403 Forbidden` on treasurer-only actions. A 403 does not clear the session.
+7. **Rate limits.** Login is limited to 5 requests per 60 seconds per client IP;
+   invites to 10 per minute per authenticated subject (or IP fallback);
+   contributions to 25 per 60 seconds per subject; and payout processing to 5
+   per 60 seconds per subject. A 429 response supplies `Retry-After` in seconds.
+   The client displays that header value; when the header is absent or invalid,
+   it does not invent a wait duration.
+
+## Client and data mapping
+
+The mobile client uses hand-written Freezed DTOs rather than Retrofit/swagger
+parser generation. The app only calls a small, known set of endpoints; explicit
+DTOs avoid generating unused endpoints and the invalid file-download code path
+called out in the assignment. `api_contract_models.dart` is the source for
+Freezed/JSON generated files. Generated types are confined to
+`core/network/data/`. Repositories map DTOs to domain types before providers or
+presentation see them. `mobile/tool/check-api-models.py` fails when an OpenAPI
+response property is missing from its DTO. `mobile/tool/check-generated.sh`
+regenerates the committed client and fails on modified or untracked generated
+files.
+
+The data layer maps server-owned integer cents directly to `Cents`; decimal
+Rand contribution amounts are converted to cents at the API boundary. UTC
+instants remain UTC. API date-only cycle dates are normalized to South African
+calendar dates. Roles, statuses and unknown future values are mapped in the
+feature data layer; widgets do not import Dio or generated DTOs.
+
+## Transport and environment
+
+One non-auto-dispose Dio provider is shared by the app. Timeouts are 10 seconds
+for connect, 15 seconds for receive and 10 seconds for send. The receive timeout
+allows for the API's database-backed requests; the client does not add its own
+retry loop on top of the API's database retry policy. Only a no-answer GET may
+be manually retried after the user selects **Try again**. A write is never
+replayed, and 4xx/5xx responses are final. A 401 clears the in-memory session;
+a 403 does not.
+
+The logging interceptor emits only method, path, status, elapsed milliseconds
+and correlation ID. It never logs headers, cookies, bodies or query values.
+The Android `dev` flavor permits cleartext only for the emulator host
+`10.0.2.2`; the host-run live test uses `localhost`. Staging and production
+require HTTPS. `INTERNET` is declared in
+the main manifest so release builds can reach HTTPS APIs. A physical Android
+phone needs its laptop LAN address added to both the dev allow-list and the dev
+network security XML, plus a local firewall rule.
+
+## Running against a freshly seeded API
+
+1. Copy the root `.env.example` to `.env` and replace the placeholder with a
+   local demo password. `.env` is ignored by Git. Do not add the password or a
+   password hash to source control.
+2. Start the API from the repository root:
+
+   ```powershell
+   docker compose up -d --build
+   ```
+
+   `DemoUsers__Password` is passed to the API only in Development. It is hashed
+   for the three starter personas if they do not already have a password hash.
+   To reset local seed data, `docker compose down -v` is destructive: it
+   deletes the local database volume. Run it only when you intentionally want a
+   fresh database, then start Compose again.
+3. Run the Android dev flavor from `mobile/` (replace the placeholder with the
+   same local password from `.env`):
+
+   ```powershell
+   flutter pub get
+   dart run build_runner build --delete-conflicting-outputs
+   dart format lib test
+   dart analyze --fatal-infos
+   flutter test
+   flutter run --flavor dev --dart-define=APP_FLAVOR=dev --dart-define-from-file=config/dev.json --dart-define=DEV_SEED_PASSWORD=<local-password>
+   ```
+
+   The development sign-in buttons appear only in the API-backed dev flavor.
+   Production builds contain no persona switcher. The `DEV_SEED_PASSWORD` is a
+   runtime build define, never a committed value.
+
+## Failure mapping
+
+| API response | Mobile Failure | What the person sees |
+|---|---|---|
+| 400/422 | `ValidationFailure` or `RuleFailure` | Field messages, or a safe validation message |
+| 401 | `UnauthenticatedFailure` | Please sign in again; session cleared |
+| 403 | `ForbiddenFailure` | API's safe permission detail; session retained |
+| 404 | `NotFoundFailure` | `Not found` |
+| 409 | `ConflictFailure` | The information changed; refresh and try again |
+| 429 | `RateLimitedFailure` | Wait duration from `Retry-After` when supplied |
+| 5xx / HTML proxy response | `ServerFailure` | Apology and correlation reference when available |
+| No response / timeout | `NoAnswerFailure` | “You're offline, or we couldn't reach the server”, with Try again for GET |
+| Unexpected / malformed response | `ServerFailure` | Safe generic error; no raw stack trace or body |
+
+A single mapper in `core/network/failure.dart` handles Dio errors, proxy HTML,
+malformed bodies and `ParallelWaitError`. A 404 nested in parallel calls still
+wins so membership-hidden resources stay indistinguishable from missing ones.
+Repositories return the sealed `AppResult<T>` (`Success`/`Failed`); providers
+unwrap a failure into Riverpod `AsyncError<Failure>`.
+
+## Decisions and verification
+
+- **Result:** sealed `AppResult<T>` was chosen over records so repository
+  success/failure branches are exhaustive and carry the domain `Failure` type.
+- **Models:** hand-written Freezed/JSON DTOs were selected instead of
+  Retrofit/swagger-parser because the app consumes a deliberately small set of
+  endpoints and needs no generated HTTP service. DTOs are data-layer only.
+- **Timeouts:** connect 10s, send 10s, receive 15s; automatic app retries are
+  deliberately disabled; the inspected API configuration does not enable
+  EF Core `EnableRetryOnFailure`. Only a user-initiated
+  no-answer GET retry is offered; writes and HTTP failures are never replayed.
+- **CI:** one check compares mobile's contract snapshot with the API repository's
+  `openapi/v1.json`; another compares the snapshot properties with the DTOs and
+  regenerates the committed Freezed client. Manual `workflow_dispatch` inputs
+  allow the API repository/branch to be selected for the cross-repository check.
+- **Retry timing measurement:** capture the API's database-down failure duration
+  against the 15-second receive timeout during the live run and enter the measured
+  value in the pull request. No measured duration is claimed from this source-only
+  review; no EF Core retry policy was found in the inspected API `UseNpgsql` setup.
+
+## Required pull-request evidence (capture from the actual runner/device)
+
+Attach screenshots of Lerato's real Home, non-member `Not found`, the member's
+403 message, the 429 wait and a 5xx failure reference beside the same API log
+reference. Attach the two intentionally red contract-twist runs, the analyzer
+message after the response-field rename, the live-test output, the swap commit
+file list, three tests shown failing after their guarded code is deliberately
+broken, and the final green CI run. These are environment-generated artefacts;
+they must be captured from the real API, device and CI and are not fabricated
+by this source patch.
+
+Run the live test only against a fresh local API seed:
+
+```powershell
+flutter test --tags live --dart-define=RUN_LIVE_TESTS=true --dart-define=API_BASE_URL=http://localhost:8080 --dart-define=DEV_SEED_PASSWORD=<local-password>
+```
+
+The normal test suite skips this tagged live test. Use the exact same password
+as the local API `.env` setting.

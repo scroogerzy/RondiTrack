@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ronditrack_mobile/core/widgets/failure_notice.dart';
 import 'package:ronditrack_mobile/features/activity/data/activity_repository.dart';
 
 class ActivityScreen extends ConsumerWidget {
@@ -11,25 +12,17 @@ class ActivityScreen extends ConsumerWidget {
       appBar: AppBar(title: const Text('Activity')),
       body: activity.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('We could not load activity.'),
-              TextButton(
-                onPressed: () => ref.invalidate(activityFeedProvider),
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
+        error: (error, stack) => FailureNotice(
+          error: error,
+          onRetry: () => ref.invalidate(activityFeedProvider),
         ),
-        data: (items) => items.isEmpty
+        data: (feed) => feed.items.isEmpty
             ? const Center(child: Text('No activity yet.'))
             : ListView.builder(
                 padding: const EdgeInsets.all(16),
-                itemCount: items.length,
+                itemCount: feed.items.length,
                 itemBuilder: (context, index) {
-                  final item = items[index];
+                  final item = feed.items[index];
                   return Card(
                     child: ListTile(
                       leading: const Icon(Icons.history),

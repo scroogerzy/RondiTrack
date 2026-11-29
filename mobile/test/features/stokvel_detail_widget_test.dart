@@ -56,6 +56,6 @@ void main() {
     );
 
     await tester.pumpAndSettle();
-    expect(find.text('Stokvel not found.'), findsOneWidget);
+    expect(find.text('Not found'), findsOneWidget);
   });
 }

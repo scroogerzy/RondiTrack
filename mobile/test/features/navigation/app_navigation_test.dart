@@ -1,5 +1,4 @@
-// Keep widget-test setup explicit so each step remains easy to follow.
-// ignore_for_file: cascade_invocations
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ronditrack_mobile/app/app.dart';
@@ -27,10 +26,12 @@ void main() {
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('Your stokvels'), findsOneWidget);
-    await tester.tap(find.text('Activity'));
+
+    await tester.tap(find.byIcon(Icons.timeline_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Activity'), findsWidgets);
-    await tester.tap(find.text('Stokvels'));
+
+    await tester.tap(find.byIcon(Icons.groups_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Ubuntu Savings Club'), findsOneWidget);
   });
@@ -77,7 +78,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Stokvels'));
+    await tester.tap(find.byIcon(Icons.groups_outlined));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ubuntu Savings Club'));
     await tester.pumpAndSettle();
@@ -109,16 +110,17 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign in'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Stokvels'));
+    await tester.tap(find.byIcon(Icons.groups_outlined));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Ubuntu Savings Club'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('View cycle'));
     await tester.pumpAndSettle();
     expect(find.text('Cycle 5'), findsOneWidget);
-    await tester.tap(find.text('Activity'));
+
+    await tester.tap(find.byIcon(Icons.timeline_outlined));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Stokvels'));
+    await tester.tap(find.byIcon(Icons.groups_outlined));
     await tester.pumpAndSettle();
     expect(find.text('Contributions'), findsOneWidget);
   });
@@ -151,7 +153,7 @@ void main() {
     await tester.pumpAndSettle();
     router.go('/stokvels/mzanzi-monthly-stokvel/cycles/mzanzi-cycle-5');
     await tester.pumpAndSettle();
-    expect(find.text('Cycle not found.'), findsOneWidget);
+    expect(find.text('Not found'), findsOneWidget);
     container.dispose();
   });
 }

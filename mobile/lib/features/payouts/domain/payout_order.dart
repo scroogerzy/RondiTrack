@@ -6,7 +6,7 @@ enum PayoutStatus {
   paid,
   unknown;
 
-  factory fromApi(String value) => switch (value.toLowerCase()) {
+  factory fromApi(String? value) => switch (value) {
     'next' => PayoutStatus.next,
     'upcoming' => PayoutStatus.upcoming,
     'paid' => PayoutStatus.paid,

@@ -1,4 +1,4 @@
-﻿// Keep long UI expressions readable; avoid awkward line breaks.
+// Keep long UI expressions readable; avoid awkward line breaks.
 // ignore_for_file: lines_longer_than_80_chars
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -58,7 +58,7 @@ class StokvelListTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${item.role} Â· Cycle ${item.currentCycle ?? 'â€”'}\nPaid ${item.amountPaidThisCycleCents.formatEnZa()} Â· Owed ${item.amountOwedCents.formatEnZa()}\nNext payout: ${item.nextPayoutDateUtc?.toLocal().toString().split(' ').first ?? 'Not scheduled'}',
+            '${item.role.label} · Cycle ${item.currentCycle ?? '—'}\nPaid ${item.amountPaidThisCycleCents.formatEnZa()} · Owed ${item.amountOwedCents.formatEnZa()}\nNext payout: ${item.nextPayoutDateUtc?.toLocal().toString().split(' ').first ?? 'Not scheduled'}',
           ),
           if (item.arrearsCents.value > 0)
             _StokvelArrearsChip(amount: item.arrearsCents.formatEnZa()),

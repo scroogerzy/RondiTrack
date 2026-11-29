@@ -1,1 +1,1 @@
-{"APP_ENV":"dev","API_BASE_URL":"https://dev-api.example.invalid"}
+{"APP_ENV":"dev","API_BASE_URL":"http://10.0.2.2:8080"}

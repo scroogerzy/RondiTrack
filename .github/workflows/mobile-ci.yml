@@ -4,12 +4,27 @@ on:
   pull_request:
     paths:
       - 'mobile/**'
+      - 'openapi/v1.json'
       - '.github/workflows/mobile-ci.yml'
   push:
     branches: [main]
     paths:
       - 'mobile/**'
+      - 'openapi/v1.json'
       - '.github/workflows/mobile-ci.yml'
+  workflow_dispatch:
+    inputs:
+      api_repository:
+        description: API repository (defaults to this repository)
+        required: false
+        default: ''
+      api_ref:
+        description: API branch, tag, or commit to compare
+        required: false
+        default: 'main'
+
+permissions:
+  contents: read
 
 jobs:
   flutter:
@@ -19,13 +34,46 @@ jobs:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: app-source
+
+      - name: Check out API contract source
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.api_repository || github.repository }}
+          ref: ${{ inputs.api_ref || github.sha }}
+          token: ${{ secrets.API_CONTRACT_READ_TOKEN || github.token }}
+          path: api-contract-source
+
+      - name: Compare API contract with mobile snapshot
+        working-directory: app-source
+        shell: bash
+        run: |
+          cmp mobile/contract/openapi-v1.json ../api-contract-source/openapi/v1.json
+          python mobile/tool/check-api-models.py mobile/contract/openapi-v1.json
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.7'
           channel: stable
           cache: true
-      - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed .
-      - run: dart run build_runner build --delete-conflicting-outputs
-      - run: dart analyze --fatal-infos
-      - run: flutter test
+
+      - name: Restore packages
+        working-directory: app-source/mobile
+        run: flutter pub get
+
+      - name: Check formatting
+        working-directory: app-source/mobile
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Verify committed generated client
+        working-directory: app-source
+        run: bash mobile/tool/check-generated.sh
+
+      - name: Analyze
+        working-directory: app-source/mobile
+        run: dart analyze --fatal-infos
+
+      - name: Test
+        working-directory: app-source/mobile
+        run: flutter test

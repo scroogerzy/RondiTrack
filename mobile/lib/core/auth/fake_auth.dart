@@ -9,7 +9,7 @@ class FakeAuthState {
   bool get isSignedIn => email != null;
   String get displayName => switch (email) {
     'lerato@example.com' => 'Lerato Dlamini',
-    'sipho@example.com' => 'Sipho Ndlovu',
+    'sibusiso@example.com' => 'Sibusiso Ndlovu',
     'thabo@example.com' => 'Thabo Mokoena',
     _ => 'Signed out',
   };
@@ -23,7 +23,7 @@ class FakeAuthController extends Notifier<FakeAuthState> {
     final normalized = email.trim().toLowerCase();
     const allowed = {
       'lerato@example.com',
-      'sipho@example.com',
+      'sibusiso@example.com',
       'thabo@example.com',
     };
     if (!allowed.contains(normalized)) return false;
@@ -37,43 +37,3 @@ class FakeAuthController extends Notifier<FakeAuthState> {
 final fakeAuthProvider = NotifierProvider<FakeAuthController, FakeAuthState>(
   FakeAuthController.new,
 );
-
-/// Pure redirect policy. Only an in-app invite address may survive sign-in.
-String? authRedirect({
-  required bool isSignedIn,
-  required String location,
-  String? rememberedLocation,
-}) {
-  final path = Uri.tryParse(location)?.path ?? location;
-  if (!isSignedIn) {
-    if (path == '/sign-in') return null;
-    final invite = _safeInvitePath(path);
-    if (invite != null) {
-      return Uri(
-        path: '/sign-in',
-        queryParameters: {'from': invite},
-      ).toString();
-    }
-    return '/sign-in';
-  }
-
-  if (path == '/sign-in' || path == '/') {
-    return _safeInvitePath(rememberedLocation) ?? '/home';
-  }
-  return null;
-}
-
-String? _safeInvitePath(String? value) {
-  if (value == null || value.isEmpty) return null;
-  final uri = Uri.tryParse(value);
-  if (uri == null ||
-      uri.hasScheme ||
-      uri.hasAuthority ||
-      !uri.path.startsWith('/join/')) {
-    return null;
-  }
-  if (uri.pathSegments.length != 2 || uri.pathSegments.last.isEmpty) {
-    return null;
-  }
-  return uri.path;
-}

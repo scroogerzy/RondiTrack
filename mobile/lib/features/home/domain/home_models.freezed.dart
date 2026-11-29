@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$StokvelHomeItem {
 
- String get stokvelId; String get name; String get role; int? get currentCycle;@CentsJsonConverter() Cents get amountPaidThisCycleCents;@CentsJsonConverter() Cents get amountOwedCents; DateTime? get nextPayoutDateUtc;@CentsJsonConverter() Cents get arrearsCents;
+ String get stokvelId; String get name; StokvelRole get role; int? get currentCycle;@CentsJsonConverter() Cents get amountPaidThisCycleCents;@CentsJsonConverter() Cents get amountOwedCents; DateTime? get nextPayoutDateUtc;@CentsJsonConverter() Cents get arrearsCents;
 /// Create a copy of StokvelHomeItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -54,7 +54,7 @@ abstract mixin class $StokvelHomeItemCopyWith<$Res>  {
   factory $StokvelHomeItemCopyWith(StokvelHomeItem value, $Res Function(StokvelHomeItem) _then) = _$StokvelHomeItemCopyWithImpl;
 @useResult
 $Res call({
- String stokvelId, String name, String role, int? currentCycle,@CentsJsonConverter() Cents amountPaidThisCycleCents,@CentsJsonConverter() Cents amountOwedCents, DateTime? nextPayoutDateUtc,@CentsJsonConverter() Cents arrearsCents
+ String stokvelId, String name, StokvelRole role, int? currentCycle,@CentsJsonConverter() Cents amountPaidThisCycleCents,@CentsJsonConverter() Cents amountOwedCents, DateTime? nextPayoutDateUtc,@CentsJsonConverter() Cents arrearsCents
 });
 
 
@@ -76,7 +76,7 @@ class _$StokvelHomeItemCopyWithImpl<$Res>
 stokvelId: null == stokvelId ? _self.stokvelId : stokvelId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
-as String,currentCycle: freezed == currentCycle ? _self.currentCycle : currentCycle // ignore: cast_nullable_to_non_nullable
+as StokvelRole,currentCycle: freezed == currentCycle ? _self.currentCycle : currentCycle // ignore: cast_nullable_to_non_nullable
 as int?,amountPaidThisCycleCents: null == amountPaidThisCycleCents ? _self.amountPaidThisCycleCents : amountPaidThisCycleCents // ignore: cast_nullable_to_non_nullable
 as Cents,amountOwedCents: null == amountOwedCents ? _self.amountOwedCents : amountOwedCents // ignore: cast_nullable_to_non_nullable
 as Cents,nextPayoutDateUtc: freezed == nextPayoutDateUtc ? _self.nextPayoutDateUtc : nextPayoutDateUtc // ignore: cast_nullable_to_non_nullable
@@ -166,7 +166,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String stokvelId,  String name,  String role,  int? currentCycle, @CentsJsonConverter()  Cents amountPaidThisCycleCents, @CentsJsonConverter()  Cents amountOwedCents,  DateTime? nextPayoutDateUtc, @CentsJsonConverter()  Cents arrearsCents)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String stokvelId,  String name,  StokvelRole role,  int? currentCycle, @CentsJsonConverter()  Cents amountPaidThisCycleCents, @CentsJsonConverter()  Cents amountOwedCents,  DateTime? nextPayoutDateUtc, @CentsJsonConverter()  Cents arrearsCents)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StokvelHomeItem() when $default != null:
 return $default(_that.stokvelId,_that.name,_that.role,_that.currentCycle,_that.amountPaidThisCycleCents,_that.amountOwedCents,_that.nextPayoutDateUtc,_that.arrearsCents);case _:
@@ -187,7 +187,7 @@ return $default(_that.stokvelId,_that.name,_that.role,_that.currentCycle,_that.a
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String stokvelId,  String name,  String role,  int? currentCycle, @CentsJsonConverter()  Cents amountPaidThisCycleCents, @CentsJsonConverter()  Cents amountOwedCents,  DateTime? nextPayoutDateUtc, @CentsJsonConverter()  Cents arrearsCents)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String stokvelId,  String name,  StokvelRole role,  int? currentCycle, @CentsJsonConverter()  Cents amountPaidThisCycleCents, @CentsJsonConverter()  Cents amountOwedCents,  DateTime? nextPayoutDateUtc, @CentsJsonConverter()  Cents arrearsCents)  $default,) {final _that = this;
 switch (_that) {
 case _StokvelHomeItem():
 return $default(_that.stokvelId,_that.name,_that.role,_that.currentCycle,_that.amountPaidThisCycleCents,_that.amountOwedCents,_that.nextPayoutDateUtc,_that.arrearsCents);case _:
@@ -207,7 +207,7 @@ return $default(_that.stokvelId,_that.name,_that.role,_that.currentCycle,_that.a
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String stokvelId,  String name,  String role,  int? currentCycle, @CentsJsonConverter()  Cents amountPaidThisCycleCents, @CentsJsonConverter()  Cents amountOwedCents,  DateTime? nextPayoutDateUtc, @CentsJsonConverter()  Cents arrearsCents)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String stokvelId,  String name,  StokvelRole role,  int? currentCycle, @CentsJsonConverter()  Cents amountPaidThisCycleCents, @CentsJsonConverter()  Cents amountOwedCents,  DateTime? nextPayoutDateUtc, @CentsJsonConverter()  Cents arrearsCents)?  $default,) {final _that = this;
 switch (_that) {
 case _StokvelHomeItem() when $default != null:
 return $default(_that.stokvelId,_that.name,_that.role,_that.currentCycle,_that.amountPaidThisCycleCents,_that.amountOwedCents,_that.nextPayoutDateUtc,_that.arrearsCents);case _:
@@ -227,7 +227,7 @@ class _StokvelHomeItem implements StokvelHomeItem {
 
 @override final  String stokvelId;
 @override final  String name;
-@override final  String role;
+@override final  StokvelRole role;
 @override final  int? currentCycle;
 @override@CentsJsonConverter() final  Cents amountPaidThisCycleCents;
 @override@CentsJsonConverter() final  Cents amountOwedCents;
@@ -269,7 +269,7 @@ abstract mixin class _$StokvelHomeItemCopyWith<$Res> implements $StokvelHomeItem
   factory _$StokvelHomeItemCopyWith(_StokvelHomeItem value, $Res Function(_StokvelHomeItem) _then) = __$StokvelHomeItemCopyWithImpl;
 @override @useResult
 $Res call({
- String stokvelId, String name, String role, int? currentCycle,@CentsJsonConverter() Cents amountPaidThisCycleCents,@CentsJsonConverter() Cents amountOwedCents, DateTime? nextPayoutDateUtc,@CentsJsonConverter() Cents arrearsCents
+ String stokvelId, String name, StokvelRole role, int? currentCycle,@CentsJsonConverter() Cents amountPaidThisCycleCents,@CentsJsonConverter() Cents amountOwedCents, DateTime? nextPayoutDateUtc,@CentsJsonConverter() Cents arrearsCents
 });
 
 
@@ -291,7 +291,7 @@ class __$StokvelHomeItemCopyWithImpl<$Res>
 stokvelId: null == stokvelId ? _self.stokvelId : stokvelId // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
-as String,currentCycle: freezed == currentCycle ? _self.currentCycle : currentCycle // ignore: cast_nullable_to_non_nullable
+as StokvelRole,currentCycle: freezed == currentCycle ? _self.currentCycle : currentCycle // ignore: cast_nullable_to_non_nullable
 as int?,amountPaidThisCycleCents: null == amountPaidThisCycleCents ? _self.amountPaidThisCycleCents : amountPaidThisCycleCents // ignore: cast_nullable_to_non_nullable
 as Cents,amountOwedCents: null == amountOwedCents ? _self.amountOwedCents : amountOwedCents // ignore: cast_nullable_to_non_nullable
 as Cents,nextPayoutDateUtc: freezed == nextPayoutDateUtc ? _self.nextPayoutDateUtc : nextPayoutDateUtc // ignore: cast_nullable_to_non_nullable
