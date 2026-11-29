@@ -1,13 +1,10 @@
 // Keep long UI expressions readable; avoid awkward line breaks.
-// ignore_for_file: lines_longer_than_80_chars
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ronditrack_mobile/core/layout/window_class.dart';
-import 'package:ronditrack_mobile/core/money/cents.dart';
-import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 import 'package:ronditrack_mobile/core/theme/rondi_status_colors.dart';
+import 'package:ronditrack_mobile/core/widgets/failure_notice.dart';
 import 'package:ronditrack_mobile/features/home/domain/home_models.dart';
 import 'package:ronditrack_mobile/features/home/presentation/home_controller.dart';
 import 'package:ronditrack_mobile/features/navigation/app_routes.dart';
@@ -68,24 +65,16 @@ class StokvelDetailScreen extends ConsumerWidget {
     AsyncValue<StokvelDetail?> detail,
   ) => detail.when(
     loading: () => const Center(child: CircularProgressIndicator()),
-    error: (error, stack) => Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text('We could not load this stokvel.'),
-          TextButton(
-            onPressed: () => ref.invalidate(stokvelDetailProvider(stokvelId)),
-            child: const Text('Retry'),
-          ),
-        ],
-      ),
+    error: (error, stack) => FailureNotice(
+      error: error,
+      onRetry: () => ref.invalidate(stokvelDetailProvider(stokvelId)),
     ),
     data: (item) {
-      if (item == null) return const Center(child: Text('Stokvel not found.'));
-      final role = StokvelRole.fromApi(item.homeItem.role);
+      if (item == null) return const Center(child: Text('Not found'));
+      final role = item.homeItem.role;
       final actions = availableActions(
         role: role,
-        cycleStatus: CycleStatus.fromApi(item.currentCycle?.status ?? ''),
+        cycleStatus: item.currentCycle?.status ?? CycleStatus.unknown,
         contributionStatus: ContributionStatus.unknown,
         hasOwnContribution: item.hasOwnContribution,
       );
@@ -99,7 +88,7 @@ class StokvelDetailScreen extends ConsumerWidget {
             item.homeItem.name,
             style: Theme.of(context).textTheme.headlineMedium,
           ),
-          Text('Your role: ${item.homeItem.role}'),
+          Text('Your role: ${item.homeItem.role.label}'),
           const SizedBox(height: 16),
           const Text('Current cycle'),
           if (item.currentCycle case final cycle?)
@@ -115,7 +104,7 @@ class StokvelDetailScreen extends ConsumerWidget {
                     ),
                     Builder(
                       builder: (context) {
-                        final status = CycleStatus.fromApi(cycle.status);
+                        final status = cycle.status;
                         final pair = switch (status) {
                           CycleStatus.open => (
                             statusColors.openBackground,
@@ -144,11 +133,9 @@ class StokvelDetailScreen extends ConsumerWidget {
                       },
                     ),
                     Text(
-                      'Collected: ${Cents(cycle.totalCollectedCents).formatEnZa()}',
+                      'Collected: ${cycle.totalCollectedCents.formatEnZa()}',
                     ),
-                    Text(
-                      'Amount due: ${Cents(cycle.amountDueCents).formatEnZa()}',
-                    ),
+                    Text('Amount due: ${cycle.amountDueCents.formatEnZa()}'),
                     FilledButton.tonal(
                       onPressed: () => StokvelCycleRoute(
                         id: stokvelId,
@@ -175,7 +162,7 @@ class StokvelDetailScreen extends ConsumerWidget {
                     .split(' ')
                     .first,
               ),
-              trailing: Text(Cents(contribution.amountCents).formatEnZa()),
+              trailing: Text(contribution.amountCents.formatEnZa()),
             ),
           const SizedBox(height: 16),
           Text(
@@ -190,88 +177,14 @@ class StokvelDetailScreen extends ConsumerWidget {
             ListTile(
               title: Text(action.label),
               leading: const Icon(Icons.lock_outline),
-              subtitle: Text(action == StokvelAction.pay ? 'Record a contribution for this cycle.' : 'Available to your membership role.'),
+              subtitle: Text(
+                action == StokvelAction.pay
+                    ? 'Record a contribution for this cycle.'
+                    : 'Available to your membership role.',
+              ),
             ),
         ],
       );
     },
   );
-}
-
-// Records a contribution against the API's current cycle.
-Future<void> _recordContribution(
-  BuildContext context,
-  WidgetRef ref,
-  StokvelDetail item,
-) async {
-  final controller = TextEditingController();
-  final rawAmount = await showDialog<String>(
-    context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: const Text('Record contribution'),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: const InputDecoration(
-          labelText: 'Amount (R)',
-          prefixText: 'R ',
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(dialogContext),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.pop(dialogContext, controller.text),
-          child: const Text('Continue'),
-        ),
-      ],
-    ),
-  );
-  controller.dispose();
-
-  if (rawAmount == null || !context.mounted) return;
-
-  final parts = rawAmount.trim().split('.');
-  if (!RegExp(r'^\d+(\.\d{1,2})?$').hasMatch(rawAmount.trim())) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Enter a valid amount, e.g. 150.00.')),
-    );
-    return;
-  }
-
-  final cents = int.parse(parts[0]) * 100 +
-      (parts.length == 2 ? int.parse(parts[1].padRight(2, '0')) : 0);
-  if (cents <= 0 || item.currentCycle == null) return;
-
-  try {
-    final random = Random.secure();
-    final key = 'mobile-${DateTime.now().microsecondsSinceEpoch}-'
-        '${random.nextInt(1 << 32).toRadixString(16)}';
-
-    await ref.read(rondiApiProvider).recordContribution(
-      stokvelId: item.homeItem.stokvelId,
-      cycleId: item.currentCycle!.id,
-      userId: item.currentUserId,
-      amountInCents: cents,
-      idempotencyKey: key,
-    );
-
-    ref.invalidate(stokvelDetailProvider(item.homeItem.stokvelId));
-    ref.invalidate(homeControllerProvider);
-
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Contribution recorded.')),
-      );
-    }
-  } catch (error) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
-    }
-  }
 }

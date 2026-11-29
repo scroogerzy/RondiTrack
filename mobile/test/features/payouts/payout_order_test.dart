@@ -9,6 +9,7 @@ void main() {
       expect(PayoutStatus.fromApi('upcoming'), PayoutStatus.upcoming);
       expect(PayoutStatus.fromApi('paid'), PayoutStatus.paid);
       expect(PayoutStatus.fromApi('future-value'), PayoutStatus.unknown);
+      expect(PayoutStatus.fromApi('NEXT'), PayoutStatus.unknown);
     });
 
     test('has exhaustive human-readable labels', () {

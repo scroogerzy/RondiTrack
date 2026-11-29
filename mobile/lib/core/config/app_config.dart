@@ -35,14 +35,35 @@ class AppConfig {
         !{'http', 'https'}.contains(uri.scheme)) {
       throw const FormatException('Invalid API URL.');
     }
-    if (environment == 'prod' && uri.scheme != 'https') {
-      throw StateError('Production requires HTTPS.');
+
+    if (environment == 'dev') {
+      if (uri.scheme == 'http' && !devCleartextHosts.contains(uri.host)) {
+        throw StateError(
+          'Plain HTTP is allowed only for the configured dev hosts.',
+        );
+      }
+    } else if (uri.scheme != 'https') {
+      throw StateError('Staging and production require HTTPS.');
+    }
+
+    if (!{'dev', 'staging', 'prod'}.contains(environment)) {
+      throw StateError('Unknown app environment: $environment.');
     }
     return AppConfig(environment, uri);
   }
 
+  /// Client-side dev allow-list includes the Android emulator host and loopback
+  /// for host-run live tests. Android itself is further restricted by the dev
+  /// network-security XML to the single emulator host used by dev.json.
+  static const Set<String> devCleartextHosts = {
+    '10.0.2.2',
+    'localhost',
+    '127.0.0.1',
+  };
+
   final String environment;
   final Uri apiBaseUrl;
+  bool get isDevelopment => environment == 'dev';
 }
 
 final appConfigProvider = Provider<AppConfig>(

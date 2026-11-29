@@ -31,6 +31,56 @@ void main() {
       throwsStateError,
     );
   });
+  test('dev cleartext allows emulator and host-test loopback only', () {
+    final config = AppConfig.fromValues(
+      nativeFlavor: 'dev',
+      environment: 'dev',
+      rawUrl: 'http://10.0.2.2:8080',
+    );
+    expect(config.apiBaseUrl.host, '10.0.2.2');
+    expect(
+      AppConfig.fromValues(
+        nativeFlavor: 'dev',
+        environment: 'dev',
+        rawUrl: 'http://localhost:8080',
+      ).apiBaseUrl.host,
+      'localhost',
+    );
+    expect(
+      () => AppConfig.fromValues(
+        nativeFlavor: 'dev',
+        environment: 'dev',
+        rawUrl: 'http://unapproved.example.test',
+      ),
+      throwsStateError,
+    );
+  });
+
+  test('dev cleartext rejects unapproved network hosts', () {
+    for (final host in ['unapproved.example.test', '192.168.1.88']) {
+      expect(
+        () => AppConfig.fromValues(
+          nativeFlavor: 'dev',
+          environment: 'dev',
+          rawUrl: 'http://$host:8080',
+        ),
+        throwsStateError,
+        reason: '$host is not an approved dev API host.',
+      );
+    }
+  });
+
+  test('staging also requires HTTPS', () {
+    expect(
+      () => AppConfig.fromValues(
+        nativeFlavor: 'staging',
+        environment: 'staging',
+        rawUrl: 'http://staging.example.test',
+      ),
+      throwsStateError,
+    );
+  });
+
   test('production requires HTTPS', () {
     expect(
       () => AppConfig.fromValues(

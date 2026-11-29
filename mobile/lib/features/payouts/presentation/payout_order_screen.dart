@@ -3,24 +3,33 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ronditrack_mobile/core/network/app_result.dart';
+import 'package:ronditrack_mobile/core/network/failure.dart';
 import 'package:ronditrack_mobile/core/theme/rondi_status_colors.dart';
+import 'package:ronditrack_mobile/core/widgets/failure_notice.dart';
 import 'package:ronditrack_mobile/features/home/presentation/home_controller.dart';
+import 'package:ronditrack_mobile/features/payouts/data/payout_order_repository_provider.dart';
 import 'package:ronditrack_mobile/features/payouts/domain/payout_order.dart';
 import 'package:ronditrack_mobile/features/payouts/presentation/payout_order_controller.dart';
-import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 
-class PayoutOrderScreen extends ConsumerWidget {
+class PayoutOrderScreen extends ConsumerStatefulWidget {
   const new({required this.stokvelId, required this.cycleId, super.key});
   final String stokvelId;
   final String cycleId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PayoutOrderScreen> createState() => _PayoutOrderScreenState();
+}
+
+class _PayoutOrderScreenState extends ConsumerState<PayoutOrderScreen> {
+  Failure? _writeFailure;
+
+  @override
+  Widget build(BuildContext context) {
+    final stokvelId = widget.stokvelId;
+    final cycleId = widget.cycleId;
     final key = (stokvelId: stokvelId, cycleId: cycleId);
     final order = ref.watch(payoutOrderProvider(key));
-    final detail = ref.watch(stokvelDetailProvider(stokvelId));
-    final role = detail.asData?.value?.homeItem.role;
-    final isTreasurer = role?.toLowerCase() == 'treasurer';
     return Scaffold(
       appBar: AppBar(
         title: const Text('Payout rotation'),
@@ -28,11 +37,13 @@ class PayoutOrderScreen extends ConsumerWidget {
       ),
       body: order.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) =>
-            _Failure(onRetry: () => ref.invalidate(payoutOrderProvider(key))),
+        error: (error, stack) => FailureNotice(
+          error: error,
+          onRetry: () => ref.invalidate(payoutOrderProvider(key)),
+        ),
         data: (value) {
           if (value == null) {
-            return const Center(child: Text('Payout order not found.'));
+            return const Center(child: Text('Not found'));
           }
           if (value.entries.isEmpty) {
             return const Center(
@@ -50,35 +61,36 @@ class PayoutOrderScreen extends ConsumerWidget {
               const Text(
                 'The order below is supplied by RondiTrack. It is not recalculated on this device.',
               ),
-              if (isTreasurer) ...[
-                const SizedBox(height: 12),
-                FilledButton.icon(
-                  onPressed: () async {
-                    try {
-                      await ref.read(rondiApiProvider).recordPayout(
-                        stokvelId: stokvelId,
-                        cycleId: cycleId,
+              const SizedBox(height: 12),
+              if (_writeFailure != null) FailureNotice(error: _writeFailure!),
+              FilledButton.icon(
+                onPressed: () async {
+                  setState(() => _writeFailure = null);
+                  try {
+                    (await ref
+                            .read(payoutOrderRepositoryProvider)
+                            .recordPayout(stokvelId, cycleId))
+                        .unwrap();
+                    ref
+                      ..invalidate(payoutOrderProvider(key))
+                      ..invalidate(stokvelDetailProvider(stokvelId))
+                      ..invalidate(homeControllerProvider);
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Payout recorded successfully.'),
+                        ),
                       );
-                      ref.invalidate(payoutOrderProvider(key));
-                      ref.invalidate(stokvelDetailProvider(stokvelId));
-                      ref.invalidate(homeControllerProvider);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Payout recorded successfully.')),
-                        );
-                      }
-                    } catch (error) {
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(error.toString())),
-                        );
-                      }
                     }
-                  },
-                  icon: const Icon(Icons.payments_outlined),
-                  label: const Text('Record payout'),
-                ),
-              ],
+                  } on Object catch (error) {
+                    if (context.mounted) {
+                      setState(() => _writeFailure = mapFailure(error));
+                    }
+                  }
+                },
+                icon: const Icon(Icons.payments_outlined),
+                label: const Text('Record payout'),
+              ),
               const SizedBox(height: 12),
               for (final entry in value.entries) _PayoutEntryTile(entry: entry),
             ],
@@ -155,19 +167,4 @@ class _PayoutEntryTile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Failure extends StatelessWidget {
-  const new({required this.onRetry});
-  final VoidCallback onRetry;
-  @override
-  Widget build(BuildContext context) => Center(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Text('We could not load the payout order.'),
-        TextButton(onPressed: onRetry, child: const Text('Retry')),
-      ],
-    ),
-  );
 }

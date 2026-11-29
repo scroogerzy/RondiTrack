@@ -33,7 +33,7 @@ final class HomeControllerProvider
   HomeController create() => HomeController();
 }
 
-String _$homeControllerHash() => r'25f6ed18b801c882ebac7eab180ec47526635c6d';
+String _$homeControllerHash() => r'f5586da7079da04646f33e4182adc78585f0b2ee';
 
 abstract class _$HomeController extends $AsyncNotifier<HomeResponse> {
   FutureOr<HomeResponse> build();
@@ -108,7 +108,7 @@ final class StokvelDetailProvider
   }
 }
 
-String _$stokvelDetailHash() => r'e20e0165329c2ba207ef9db0e55946db309c69f7';
+String _$stokvelDetailHash() => r'ee85dd9745f4a00fcc0d361cba0ac8911f566810';
 
 final class StokvelDetailFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<StokvelDetail?>, String> {

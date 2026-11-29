@@ -1,18 +1,26 @@
-﻿import 'failure.dart';
+import 'package:ronditrack_mobile/core/network/failure.dart';
 
 sealed class AppResult<T> {
-  const AppResult();
+  const new();
 
-  factory AppResult.success(T value) = Success<T>;
-  factory AppResult.failure(Failure failure) = Failed<T>;
+  factory success(T value) = Success<T>;
+  factory failure(Failure failure) = Failed<T>;
 }
 
 final class Success<T> extends AppResult<T> {
-  const Success(this.value);
+  const new(this.value);
   final T value;
 }
 
 final class Failed<T> extends AppResult<T> {
-  const Failed(this.failure);
+  const new(this.failure);
   final Failure failure;
+}
+
+extension AppResultUnwrap<T> on AppResult<T> {
+  /// Throw the domain Failure so Riverpod stores it in AsyncError.
+  T unwrap() => switch (this) {
+    Success<T>(:final value) => value,
+    Failed<T>(:final failure) => throw failure,
+  };
 }

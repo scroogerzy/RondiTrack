@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The three capstone demo personas available to fake sign-in.
 class FakeAuthState {
@@ -9,7 +9,7 @@ class FakeAuthState {
   bool get isSignedIn => email != null;
   String get displayName => switch (email) {
     'lerato@example.com' => 'Lerato Dlamini',
-    'sipho@example.com' => 'Sipho Ndlovu',
+    'sibusiso@example.com' => 'Sibusiso Ndlovu',
     'thabo@example.com' => 'Thabo Mokoena',
     _ => 'Signed out',
   };
@@ -23,7 +23,7 @@ class FakeAuthController extends Notifier<FakeAuthState> {
     final normalized = email.trim().toLowerCase();
     const allowed = {
       'lerato@example.com',
-      'sipho@example.com',
+      'sibusiso@example.com',
       'thabo@example.com',
     };
     if (!allowed.contains(normalized)) return false;
@@ -37,5 +37,3 @@ class FakeAuthController extends Notifier<FakeAuthState> {
 final fakeAuthProvider = NotifierProvider<FakeAuthController, FakeAuthState>(
   FakeAuthController.new,
 );
-
-

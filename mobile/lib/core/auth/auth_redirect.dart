@@ -1,4 +1,4 @@
-﻿/// Keeps invite redirects inside the application.
+/// Keeps invite redirects inside the application.
 String? authRedirect({
   required bool isSignedIn,
   required String location,
@@ -10,7 +10,10 @@ String? authRedirect({
     if (path == '/sign-in') return null;
     final invite = _safeInvitePath(path);
     if (invite != null) {
-      return Uri(path: '/sign-in', queryParameters: {'from': invite}).toString();
+      return Uri(
+        path: '/sign-in',
+        queryParameters: {'from': invite},
+      ).toString();
     }
     return '/sign-in';
   }
@@ -24,8 +27,12 @@ String? authRedirect({
 String? _safeInvitePath(String? value) {
   if (value == null || value.isEmpty) return null;
   final uri = Uri.tryParse(value);
-  if (uri == null || uri.hasScheme || uri.hasAuthority ||
-      !uri.path.startsWith('/join/')) return null;
+  if (uri == null ||
+      uri.hasScheme ||
+      uri.hasAuthority ||
+      !uri.path.startsWith('/join/')) {
+    return null;
+  }
   if (uri.pathSegments.length != 2 || uri.pathSegments.last.isEmpty) {
     return null;
   }

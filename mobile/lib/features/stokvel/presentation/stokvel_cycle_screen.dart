@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ronditrack_mobile/core/widgets/failure_notice.dart';
 import 'package:ronditrack_mobile/features/home/presentation/home_controller.dart';
 import 'package:ronditrack_mobile/features/navigation/app_routes.dart';
-import 'package:ronditrack_mobile/features/stokvel/domain/stokvel_status.dart';
 
 class StokvelCycleScreen extends ConsumerWidget {
   const new({required this.stokvelId, required this.cycleId, super.key});
@@ -19,22 +19,13 @@ class StokvelCycleScreen extends ConsumerWidget {
       ),
       body: detail.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('We could not load this cycle.'),
-              TextButton(
-                onPressed: () =>
-                    ref.invalidate(stokvelDetailProvider(stokvelId)),
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
+        error: (error, stack) => FailureNotice(
+          error: error,
+          onRetry: () => ref.invalidate(stokvelDetailProvider(stokvelId)),
         ),
         data: (item) {
           if (item == null || item.currentCycle?.id != cycleId) {
-            return const Center(child: Text('Cycle not found.'));
+            return const Center(child: Text('Not found'));
           }
           final cycle = item.currentCycle!;
           return ListView(
@@ -44,8 +35,8 @@ class StokvelCycleScreen extends ConsumerWidget {
                 'Cycle ${cycle.periodNumber}',
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-              Text('Status: ${CycleStatus.fromApi(cycle.status).label}'),
-              Text('Collected: ${cycle.totalCollectedCents} cents'),
+              Text('Status: ${cycle.status.label}'),
+              Text('Collected: ${cycle.totalCollectedCents.formatEnZa()}'),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () => PayoutOrderRoute(
@@ -70,7 +61,7 @@ class StokvelCycleScreen extends ConsumerWidget {
                   subtitle: Text(
                     contribution.recordedAtUtc.toLocal().toString(),
                   ),
-                  trailing: Text('${contribution.amountCents} cents'),
+                  trailing: Text(contribution.amountCents.formatEnZa()),
                 ),
             ],
           );

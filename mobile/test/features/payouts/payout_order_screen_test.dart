@@ -9,6 +9,7 @@ import 'package:ronditrack_mobile/features/payouts/domain/payout_order.dart';
 import 'package:ronditrack_mobile/features/payouts/presentation/payout_order_controller.dart';
 import 'package:ronditrack_mobile/features/payouts/presentation/payout_order_screen.dart';
 import 'package:ronditrack_mobile/features/stokvel/domain/stokvel_detail.dart';
+import 'package:ronditrack_mobile/features/stokvel/domain/stokvel_status.dart';
 
 void main() {
   testWidgets('payout order remains readable at 360dp and 200% text', (
@@ -19,7 +20,7 @@ void main() {
       homeItem: StokvelHomeItem(
         stokvelId: key.stokvelId,
         name: 'Ubuntu Savings Club',
-        role: 'Treasurer',
+        role: StokvelRole.treasurer,
         currentCycle: 5,
         amountPaidThisCycleCents: const Cents(0),
         amountOwedCents: const Cents(0),
@@ -36,8 +37,8 @@ void main() {
       cycleNumber: 5,
       entries: [
         PayoutOrderEntry(
-          memberId: 'sipho@example.com',
-          memberName: 'Sipho Ndlovu With A Long Display Name',
+          memberId: 'sibusiso@example.com',
+          memberName: 'Sibusiso Ndlovu With A Long Display Name',
           position: 1,
           amount: const Cents(150000),
           payoutDateUtc: DateTime.utc(2026, 11, 30),
@@ -75,12 +76,15 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text('Sipho Ndlovu With A Long Display Name'),
+      find.text('Sibusiso Ndlovu With A Long Display Name'),
       250,
       scrollable: find.byType(Scrollable),
     );
 
-    expect(find.text('Sipho Ndlovu With A Long Display Name'), findsOneWidget);
+    expect(
+      find.text('Sibusiso Ndlovu With A Long Display Name'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

@@ -1,9 +1,9 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ronditrack_mobile/core/auth/auth_redirect.dart';
 import 'package:ronditrack_mobile/features/auth/auth_session.dart';
 import 'package:ronditrack_mobile/features/navigation/app_routes.dart';
-import 'package:ronditrack_mobile/core/auth/auth_redirect.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   void refresh() => notifyListeners();
@@ -11,7 +11,7 @@ class AuthRefreshNotifier extends ChangeNotifier {
 
 final authRefreshListenableProvider = Provider<AuthRefreshNotifier>((ref) {
   final notifier = AuthRefreshNotifier();
-  ref.listen(authSessionProvider, (previous, next) => notifier.refresh());
+  ref.listen(appSignedInProvider, (previous, next) => notifier.refresh());
   ref.onDispose(notifier.dispose);
   return notifier;
 });
@@ -23,9 +23,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/home',
     refreshListenable: refresh,
     redirect: (context, state) {
-      final session = ref.read(authSessionProvider);
       return authRedirect(
-        isSignedIn: session != null,
+        isSignedIn: ref.read(appSignedInProvider),
         location: state.uri.path,
         rememberedLocation: state.uri.queryParameters['from'],
       );
@@ -34,6 +33,3 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
-
-
-

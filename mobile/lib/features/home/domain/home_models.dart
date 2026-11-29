@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:ronditrack_mobile/core/money/cents.dart';
+import 'package:ronditrack_mobile/features/stokvel/domain/stokvel_status.dart';
 part 'home_models.freezed.dart';
 part 'home_models.g.dart';
 
@@ -8,7 +9,7 @@ abstract class StokvelHomeItem with _$StokvelHomeItem {
   const factory({
     required String stokvelId,
     required String name,
-    required String role,
+    required StokvelRole role,
     required int? currentCycle,
     @CentsJsonConverter() required Cents amountPaidThisCycleCents,
     @CentsJsonConverter() required Cents amountOwedCents,

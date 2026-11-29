@@ -55,7 +55,7 @@ final class ActivityRepositoryProvider
 }
 
 String _$activityRepositoryHash() =>
-    r'270e74bc0bd9bb9ed48ec2588c2939d6ff7f4b99';
+    r'4c6ca4bf6779182df18f7468239a2f5e8aa51f65';
 
 @ProviderFor(activityFeed)
 final activityFeedProvider = ActivityFeedProvider._();
@@ -63,13 +63,11 @@ final activityFeedProvider = ActivityFeedProvider._();
 final class ActivityFeedProvider
     extends
         $FunctionalProvider<
-          AsyncValue<List<ActivityItem>>,
-          List<ActivityItem>,
-          FutureOr<List<ActivityItem>>
+          AsyncValue<ActivityFeed>,
+          ActivityFeed,
+          FutureOr<ActivityFeed>
         >
-    with
-        $FutureModifier<List<ActivityItem>>,
-        $FutureProvider<List<ActivityItem>> {
+    with $FutureModifier<ActivityFeed>, $FutureProvider<ActivityFeed> {
   ActivityFeedProvider._()
     : super(
         from: null,
@@ -86,14 +84,14 @@ final class ActivityFeedProvider
 
   @$internal
   @override
-  $FutureProviderElement<List<ActivityItem>> $createElement(
+  $FutureProviderElement<ActivityFeed> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<List<ActivityItem>> create(Ref ref) {
+  FutureOr<ActivityFeed> create(Ref ref) {
     return activityFeed(ref);
   }
 }
 
-String _$activityFeedHash() => r'f242c925ae69617ec6ba3a1783ff193303b4cfbf';
+String _$activityFeedHash() => r'c12d34b71549e2f11b256be05a022f3ea645407c';

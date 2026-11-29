@@ -7,6 +7,13 @@ enum StokvelRole {
   new(this.apiValue);
   final String apiValue;
 
+  String get label => switch (this) {
+    member => 'Member',
+    treasurer => 'Treasurer',
+    chairperson => 'Chairperson',
+    unknown => 'Unknown role',
+  };
+
   static StokvelRole fromApi(String? value) => switch (value) {
     'Member' => member,
     'Treasurer' => treasurer,
