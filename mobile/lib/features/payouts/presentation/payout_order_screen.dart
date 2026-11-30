@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 import 'package:ronditrack_mobile/core/theme/rondi_status_colors.dart';
 import 'package:ronditrack_mobile/features/home/presentation/home_controller.dart';
 import 'package:ronditrack_mobile/features/payouts/domain/payout_order.dart';
@@ -52,12 +53,32 @@ class PayoutOrderScreen extends ConsumerWidget {
               if (isTreasurer) ...[
                 const SizedBox(height: 12),
                 FilledButton.icon(
-                  onPressed: null,
+                  onPressed: () async {
+                    try {
+                      await ref
+                          .read(rondiApiProvider)
+                          .recordPayout(stokvelId: stokvelId, cycleId: cycleId);
+                      ref
+                        ..invalidate(payoutOrderProvider(key))
+                        ..invalidate(stokvelDetailProvider(stokvelId))
+                        ..invalidate(homeControllerProvider);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Payout recorded successfully.'),
+                          ),
+                        );
+                      }
+                    } on Object catch (error) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(error.toString())),
+                        );
+                      }
+                    }
+                  },
                   icon: const Icon(Icons.payments_outlined),
                   label: const Text('Record payout'),
-                ),
-                const Text(
-                  'Payout recording is available to the Treasurer. Connect the live API to enable this action.',
                 ),
               ],
               const SizedBox(height: 12),

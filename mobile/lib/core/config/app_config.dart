@@ -1,15 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AppConfig {
-  const new(this.environment, this.apiBaseUrl);
+  const new(this.environment, this.apiBaseUrl, {this.refreshCookieName = ''});
 
   factory load({required String nativeFlavor}) {
     const environment = String.fromEnvironment('APP_ENV');
     const rawUrl = String.fromEnvironment('API_BASE_URL');
+    const refreshCookieName = String.fromEnvironment('REFRESH_COOKIE_NAME');
     return AppConfig.fromValues(
       nativeFlavor: nativeFlavor,
       environment: environment,
       rawUrl: rawUrl,
+      refreshCookieName: refreshCookieName,
     );
   }
 
@@ -17,10 +19,14 @@ class AppConfig {
     required String nativeFlavor,
     required String environment,
     required String rawUrl,
+    required String refreshCookieName,
   }) {
-    if (environment.isEmpty || rawUrl.isEmpty) {
+    if (environment.isEmpty ||
+        rawUrl.isEmpty ||
+        refreshCookieName.trim().isEmpty) {
       throw StateError(
-        'Missing APP_ENV or API_BASE_URL; pass --dart-define-from-file.',
+        'Missing APP_ENV, API_BASE_URL or REFRESH_COOKIE_NAME; '
+        'pass --dart-define-from-file.',
       );
     }
     if (nativeFlavor.isEmpty || environment != nativeFlavor) {
@@ -38,11 +44,18 @@ class AppConfig {
     if (environment == 'prod' && uri.scheme != 'https') {
       throw StateError('Production requires HTTPS.');
     }
-    return AppConfig(environment, uri);
+    return AppConfig(
+      environment,
+      uri,
+      refreshCookieName: refreshCookieName.trim(),
+    );
   }
 
   final String environment;
   final Uri apiBaseUrl;
+  final String refreshCookieName;
+
+  bool get isDevelopment => environment == 'dev';
 }
 
 final appConfigProvider = Provider<AppConfig>(

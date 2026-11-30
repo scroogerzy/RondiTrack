@@ -1,1 +1,1 @@
-{"APP_ENV":"staging","API_BASE_URL":"https://staging-api.example.invalid"}
+{"APP_ENV":"staging","API_BASE_URL":"https://staging-api.example.invalid","REFRESH_COOKIE_NAME":"refresh_token"}

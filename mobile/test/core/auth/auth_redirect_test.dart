@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ronditrack_mobile/core/auth/fake_auth.dart';
+import 'package:ronditrack_mobile/core/auth/auth_redirect.dart';
 
 void main() {
   test('signed out navigation goes to sign in', () {
@@ -10,6 +10,22 @@ void main() {
       authRedirect(isSignedIn: false, location: '/join/ABC-123'),
       '/sign-in?from=%2Fjoin%2FABC-123',
     );
+  });
+  test('signed out restore screen keeps a remembered invite', () {
+    expect(
+      authRedirect(
+        isSignedIn: false,
+        location: '/session',
+        rememberedLocation: '/join/ABC-123',
+      ),
+      '/sign-in?from=%2Fjoin%2FABC-123',
+    );
+  });
+  test('signed out users can reach registration', () {
+    expect(authRedirect(isSignedIn: false, location: '/register'), isNull);
+  });
+  test('signed in users are redirected away from registration', () {
+    expect(authRedirect(isSignedIn: true, location: '/register'), '/home');
   });
   test('signed in returns to remembered invite', () {
     expect(

@@ -1,44 +1,29 @@
-// Keep long UI expressions readable; avoid awkward line breaks.
+// Long widget expressions are kept together so related layout properties remain easy to review.
 // ignore_for_file: lines_longer_than_80_chars
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ronditrack_mobile/core/auth/fake_auth.dart';
-import 'package:ronditrack_mobile/core/config/app_config.dart';
 import 'package:ronditrack_mobile/core/theme/rondi_status_colors.dart';
+import 'package:ronditrack_mobile/features/auth/auth_session.dart';
 import 'package:ronditrack_mobile/features/home/presentation/home_controller.dart';
 import 'package:ronditrack_mobile/features/navigation/app_routes.dart';
 
 class HomeScreen extends ConsumerWidget {
   const new({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final home = ref.watch(homeControllerProvider);
-    final isDevelopment = ref.watch(appConfigProvider).environment == 'dev';
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('RondiTrack'),
         actions: [
-          if (isDevelopment)
-            PopupMenuButton<String>(
-              tooltip: 'Development persona',
-              icon: const Icon(Icons.switch_account),
-              onSelected: (email) =>
-                  ref.read(fakeAuthProvider.notifier).signIn(email),
-              itemBuilder: (context) => const [
-                PopupMenuItem(
-                  value: 'lerato@example.com',
-                  child: Text('Lerato · Treasurer / Member'),
-                ),
-                PopupMenuItem(
-                  value: 'sipho@example.com',
-                  child: Text('Sipho · Member'),
-                ),
-                PopupMenuItem(
-                  value: 'thabo@example.com',
-                  child: Text('Thabo · No memberships'),
-                ),
-              ],
-            ),
+          IconButton(
+            tooltip: 'Sign out',
+            onPressed: () => ref.read(authSessionProvider.notifier).signOut(),
+            icon: const Icon(Icons.logout),
+          ),
         ],
       ),
       body: RefreshIndicator(
@@ -90,7 +75,12 @@ class HomeScreen extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${item.role} Â· Cycle ${item.currentCycle ?? 'â€”'}\nPaid ${item.amountPaidThisCycleCents.formatEnZa()} Â· Owed ${item.amountOwedCents.formatEnZa()}\nNext payout: ${item.nextPayoutDateUtc?.toLocal().toString().split(' ').first ?? 'Not scheduled'}',
+                                '${item.role} · Cycle '
+                                '${item.currentCycle ?? 'Not started'}\n'
+                                'Paid ${item.amountPaidThisCycleCents.formatEnZa()} '
+                                '· Owed ${item.amountOwedCents.formatEnZa()}\n'
+                                'Next payout: '
+                                '${item.nextPayoutDateUtc?.toLocal().toString().split(' ').first ?? 'Not scheduled'}',
                               ),
                               if (item.arrearsCents.value > 0)
                                 _ArrearsChip(
@@ -114,10 +104,13 @@ class HomeScreen extends ConsumerWidget {
 
 class _ArrearsChip extends StatelessWidget {
   const new({required this.amount});
+
   final String amount;
+
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).extension<RondiStatusColors>()!;
+
     return Chip(
       label: Text('Arrears $amount'),
       backgroundColor: tokens.arrearsBackground,

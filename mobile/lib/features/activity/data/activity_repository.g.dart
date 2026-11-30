@@ -55,7 +55,7 @@ final class ActivityRepositoryProvider
 }
 
 String _$activityRepositoryHash() =>
-    r'270e74bc0bd9bb9ed48ec2588c2939d6ff7f4b99';
+    r'4c6ca4bf6779182df18f7468239a2f5e8aa51f65';
 
 @ProviderFor(activityFeed)
 final activityFeedProvider = ActivityFeedProvider._();
