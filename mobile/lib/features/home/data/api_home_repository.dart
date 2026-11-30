@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/money/cents.dart';
-import '../../../core/network/failure.dart';
-import '../../../core/network/rondi_api.dart';
-import '../domain/home_models.dart';
-import '../domain/home_repository.dart';
-import '../../stokvel/domain/stokvel_detail.dart';
+import 'package:ronditrack_mobile/core/money/cents.dart';
+import 'package:ronditrack_mobile/core/network/failure.dart';
+import 'package:ronditrack_mobile/core/network/rondi_api.dart';
+import 'package:ronditrack_mobile/features/home/domain/home_models.dart';
+import 'package:ronditrack_mobile/features/home/domain/home_repository.dart';
+import 'package:ronditrack_mobile/features/stokvel/domain/stokvel_detail.dart';
 
 class ApiHomeRepository implements HomeRepository {
-  ApiHomeRepository(this.api);
+  new(this.api);
   final RondiApi api;
 
   DateTime _instant(dynamic value) => DateTime.parse(value.toString()).toUtc();

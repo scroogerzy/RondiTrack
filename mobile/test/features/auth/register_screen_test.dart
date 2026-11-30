@@ -8,9 +8,9 @@ import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 import 'package:ronditrack_mobile/features/auth/presentation/register_screen.dart';
 
 class _FakeRondiApi extends RondiApi {
-  _FakeRondiApi({this.failure}) : super(Dio());
+  new({this.failure}) : super(Dio());
 
-  Object? failure;
+  Exception? failure;
   String? fullName;
   String? email;
   String? password;
@@ -32,7 +32,7 @@ class _FakeRondiApi extends RondiApi {
 }
 
 class _RegistrationHost extends StatefulWidget {
-  const _RegistrationHost({required this.openRegistration});
+  const new({required this.openRegistration});
 
   final Future<String?> Function() openRegistration;
 
@@ -66,15 +66,15 @@ class _RegistrationHostState extends State<_RegistrationHost> {
 }
 
 GoRouter _router() {
-  late final GoRouter router;
-  router = GoRouter(
+  return GoRouter(
     initialLocation: '/sign-in',
     routes: [
       GoRoute(
         path: '/sign-in',
         builder: (context, state) => _RegistrationHost(
           openRegistration: () =>
-              router.push<String>('/register?from=%2Fjoin%2FINVITE-42'),
+              GoRouter.of(context)
+                  .push<String>('/register?from=%2Fjoin%2FINVITE-42'),
         ),
       ),
       GoRoute(
@@ -84,7 +84,6 @@ GoRouter _router() {
       ),
     ],
   );
-  return router;
 }
 
 Future<void> _openRegistration(WidgetTester tester) async {

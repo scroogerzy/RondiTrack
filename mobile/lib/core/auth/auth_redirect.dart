@@ -33,8 +33,9 @@ String? _safeInvitePath(String? value) {
   if (uri == null ||
       uri.hasScheme ||
       uri.hasAuthority ||
-      !uri.path.startsWith('/join/'))
+      !uri.path.startsWith('/join/')) {
     return null;
+  }
   if (uri.pathSegments.length != 2 || uri.pathSegments.last.isEmpty) {
     return null;
   }

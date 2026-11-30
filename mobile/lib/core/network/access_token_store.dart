@@ -31,10 +31,10 @@ class FlutterSecureRefreshCredentialStore implements RefreshCredentialStore {
 /// Access tokens and their expiry stay in memory. Only the refresh cookie is
 /// persisted. [onCleared] lets the auth controller invalidate its session.
 class AccessTokenStore {
-  factory AccessTokenStore({required RefreshCredentialStore secureStore}) =>
+  factory({required RefreshCredentialStore secureStore}) =>
       AccessTokenStore._withStore(secureStore);
 
-  AccessTokenStore._withStore(this._secureStore);
+  new _withStore(this._secureStore);
 
   final RefreshCredentialStore _secureStore;
   String? token;

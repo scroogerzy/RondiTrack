@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 import 'package:ronditrack_mobile/features/invites/domain/invite_preview.dart';
 
@@ -8,7 +9,7 @@ abstract interface class InviteRepository {
 }
 
 class ApiInviteRepository implements InviteRepository {
-  const ApiInviteRepository(this.api);
+  const new(this.api);
 
   final RondiApi api;
 
@@ -29,6 +30,7 @@ final inviteRepositoryProvider = Provider<InviteRepository>(
   (ref) => ApiInviteRepository(ref.watch(rondiApiProvider)),
 );
 
-final invitePreviewProvider = FutureProvider.family<InvitePreview, String>(
-  (ref, code) => ref.watch(inviteRepositoryProvider).preview(code),
-);
+final FutureProviderFamily<InvitePreview, String> invitePreviewProvider =
+    FutureProvider.family<InvitePreview, String>(
+      (ref, code) => ref.watch(inviteRepositoryProvider).preview(code),
+    );

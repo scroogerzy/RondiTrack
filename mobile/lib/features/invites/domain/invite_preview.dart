@@ -1,7 +1,7 @@
 import 'package:ronditrack_mobile/core/money/cents.dart';
 
 class InvitePreview {
-  const InvitePreview({
+  const new({
     required this.stokvelId,
     required this.stokvelName,
     required this.rules,
@@ -10,7 +10,7 @@ class InvitePreview {
     required this.memberCount,
   });
 
-  factory InvitePreview.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final amountValue = json['contributionAmount'];
     final amount = amountValue is num
         ? amountValue

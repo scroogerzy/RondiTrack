@@ -26,7 +26,7 @@ class _MemoryRefreshCredentialStore implements RefreshCredentialStore {
 }
 
 class _Adapter implements HttpClientAdapter {
-  _Adapter(this.handle);
+  new(this.handle);
 
   final Future<ResponseBody> Function(RequestOptions options) handle;
 

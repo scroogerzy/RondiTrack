@@ -3,11 +3,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 import 'package:ronditrack_mobile/core/theme/rondi_status_colors.dart';
 import 'package:ronditrack_mobile/features/home/presentation/home_controller.dart';
 import 'package:ronditrack_mobile/features/payouts/domain/payout_order.dart';
 import 'package:ronditrack_mobile/features/payouts/presentation/payout_order_controller.dart';
-import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 
 class PayoutOrderScreen extends ConsumerWidget {
   const new({required this.stokvelId, required this.cycleId, super.key});
@@ -58,9 +58,10 @@ class PayoutOrderScreen extends ConsumerWidget {
                       await ref
                           .read(rondiApiProvider)
                           .recordPayout(stokvelId: stokvelId, cycleId: cycleId);
-                      ref.invalidate(payoutOrderProvider(key));
-                      ref.invalidate(stokvelDetailProvider(stokvelId));
-                      ref.invalidate(homeControllerProvider);
+                      ref
+                        ..invalidate(payoutOrderProvider(key))
+                        ..invalidate(stokvelDetailProvider(stokvelId))
+                        ..invalidate(homeControllerProvider);
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -68,7 +69,7 @@ class PayoutOrderScreen extends ConsumerWidget {
                           ),
                         );
                       }
-                    } catch (error) {
+                    } on Object catch (error) {
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text(error.toString())),

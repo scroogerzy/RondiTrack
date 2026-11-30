@@ -3,7 +3,7 @@ import 'package:ronditrack_mobile/features/invites/data/invite_repository.dart';
 import 'package:ronditrack_mobile/features/invites/domain/invite_preview.dart';
 
 class FakeInviteRepository implements InviteRepository {
-  FakeInviteRepository({this.onJoin});
+  new({this.onJoin});
 
   final Future<void> Function(String code)? onJoin;
   int previewCalls = 0;

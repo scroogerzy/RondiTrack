@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/money/cents.dart';
-import '../../../core/network/failure.dart';
-import '../../../core/network/rondi_api.dart';
-import '../domain/payout_order.dart';
-import '../domain/payout_order_repository.dart';
+import 'package:ronditrack_mobile/core/money/cents.dart';
+import 'package:ronditrack_mobile/core/network/failure.dart';
+import 'package:ronditrack_mobile/core/network/rondi_api.dart';
+import 'package:ronditrack_mobile/features/payouts/domain/payout_order.dart';
+import 'package:ronditrack_mobile/features/payouts/domain/payout_order_repository.dart';
 
 class ApiPayoutOrderRepository implements PayoutOrderRepository {
-  ApiPayoutOrderRepository(this.api);
+  new(this.api);
   final RondiApi api;
 
   @override

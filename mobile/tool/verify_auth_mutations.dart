@@ -2,7 +2,7 @@ import 'dart:io';
 
 Future<void> main() async {
   final source = File('lib/core/network/session_interceptor.dart');
-  if (!await source.exists()) {
+  if (!source.existsSync()) {
     stderr.writeln('Run this command from the mobile directory.');
     exitCode = 2;
     return;
@@ -10,24 +10,27 @@ Future<void> main() async {
 
   final original = await source.readAsString();
   final mutants = <_Mutation>[
-    _Mutation(
+    const _Mutation(
       name: 'single-flight refresh guard',
       testName: 'three simultaneous 401 responses share exactly one refresh',
       needle:
           'if (existing != null && _refreshInFlightGeneration == generation) {',
-      replacement: 'if (false && existing != null && _refreshInFlightGeneration == generation) {',
+      replacement:
+          'if (false && existing != null && '
+          '_refreshInFlightGeneration == generation) {',
     ),
-    _Mutation(
+    const _Mutation(
       name: 'late stale-401 replay guard',
       testName: 'a late 401 for an old token replays without a second refresh',
       needle: 'if (currentToken != null && currentToken != sentToken) {',
       replacement:
           'if (false && currentToken != null && currentToken != sentToken) {',
     ),
-    _Mutation(
+    const _Mutation(
       name: 'refresh-429 credential preservation guard',
       testName: 'a 429 from refresh preserves both credentials',
-      needle: '''if (error.response?.statusCode == 401 &&
+      needle: '''
+if (error.response?.statusCode == 401 &&
           generation == tokens.sessionGeneration) {''',
       replacement: 'if (generation == tokens.sessionGeneration) {',
     ),
@@ -57,7 +60,8 @@ Future<void> main() async {
       final output = '${result.stdout}\n${result.stderr}';
       if (result.exitCode == 0 || !output.contains('Some tests failed')) {
         throw StateError(
-          'Mutation survived or failed for an unrelated reason: ${mutation.name}',
+          'Mutation survived or failed for an unrelated reason: '
+          '${mutation.name}',
         );
       }
       stdout.writeln('MUTANT KILLED: ${mutation.name}');
@@ -69,7 +73,7 @@ Future<void> main() async {
 }
 
 class _Mutation {
-  const _Mutation({
+  const new({
     required this.name,
     required this.testName,
     required this.needle,

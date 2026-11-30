@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ronditrack_mobile/app/app.dart';
-
-import '../../support/fake_auth_session.dart';
-
-import 'package:ronditrack_mobile/features/auth/auth_session.dart';
 import 'package:ronditrack_mobile/core/config/app_config.dart';
+import 'package:ronditrack_mobile/features/auth/auth_session.dart';
 import 'package:ronditrack_mobile/features/home/data/home_repository.dart';
 import 'package:ronditrack_mobile/features/navigation/app_router.dart';
+
+import '../../support/fake_auth_session.dart';
 
 void main() {
   testWidgets('compact 360 dp layout remains scrollable at 200 percent text', (

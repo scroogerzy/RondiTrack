@@ -14,20 +14,20 @@ class _RestoreFailedController extends AuthRestoreController {
 }
 
 class _AuthController extends AuthSessionController {
-  int retryCalls = 0;
-  int signOutCalls = 0;
+  int _retryCalls = 0;
+  int _signOutCalls = 0;
 
   @override
   AuthSession? build() => null;
 
   @override
   Future<void> retryRestore() async {
-    retryCalls++;
+    _retryCalls++;
   }
 
   @override
   Future<void> signOut() async {
-    signOutCalls++;
+    _signOutCalls++;
   }
 }
 
@@ -39,8 +39,7 @@ void main() {
         overrides: [
           authRestoreStateProvider.overrideWith(_RestoreFailedController.new),
           authSessionProvider.overrideWith(() {
-            authController = _AuthController();
-            return authController;
+            return authController = _AuthController();
           }),
         ],
         child: const MaterialApp(home: SessionRestoreScreen()),
@@ -53,11 +52,11 @@ void main() {
 
     await tester.tap(find.text('Retry'));
     await tester.pump();
-    expect(authController.retryCalls, 1);
+    expect(authController._retryCalls, 1);
 
     await tester.tap(find.text('Sign out'));
     await tester.pump();
-    expect(authController.signOutCalls, 1);
+    expect(authController._signOutCalls, 1);
   });
 
   testWidgets('restore in progress shows progress and sign out', (
@@ -66,7 +65,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          authRestoreStateProvider.overrideWith(() => _BusyRestoreController()),
+          authRestoreStateProvider.overrideWith(_BusyRestoreController.new),
           authSessionProvider.overrideWith(_AuthController.new),
         ],
         child: const MaterialApp(home: SessionRestoreScreen()),

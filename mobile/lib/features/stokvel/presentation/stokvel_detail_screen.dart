@@ -271,15 +271,16 @@ Future<void> _recordContribution(
           idempotencyKey: key,
         );
 
-    ref.invalidate(stokvelDetailProvider(item.homeItem.stokvelId));
-    ref.invalidate(homeControllerProvider);
+    ref
+      ..invalidate(stokvelDetailProvider(item.homeItem.stokvelId))
+      ..invalidate(homeControllerProvider);
 
     if (context.mounted) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Contribution recorded.')));
     }
-  } catch (error) {
+  } on Object catch (error) {
     if (context.mounted) {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(error.toString())));

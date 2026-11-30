@@ -1,40 +1,40 @@
 import 'package:dio/dio.dart';
 
-sealed class Failure {
-  const Failure();
+sealed class Failure implements Exception {
+  const new();
+  factory from(Object error) => mapFailure(error);
   String get message;
-  factory Failure.from(Object error) => mapFailure(error);
 }
 
 final class ValidationFailure extends Failure {
-  const ValidationFailure(this.fields);
+  const new(this.fields);
   final Map<String, List<String>> fields;
   @override
   String get message => fields.values.expand((e) => e).join('\n');
 }
 
 final class UnauthenticatedFailure extends Failure {
-  const UnauthenticatedFailure();
+  const new();
   @override
   String get message => 'Please sign in again.';
 }
 
 final class ForbiddenFailure extends Failure {
-  const ForbiddenFailure([this.detail]);
+  const new([this.detail]);
   final String? detail;
   @override
   String get message => detail ?? 'You do not have permission to do this.';
 }
 
 final class NotFoundFailure extends Failure {
-  const NotFoundFailure([this.detail]);
+  const new([this.detail]);
   final String? detail;
   @override
   String get message => detail ?? 'The requested information was not found.';
 }
 
 final class ConflictFailure extends Failure {
-  const ConflictFailure([this.detail]);
+  const new([this.detail]);
   final String? detail;
   @override
   String get message =>
@@ -42,30 +42,31 @@ final class ConflictFailure extends Failure {
 }
 
 final class RuleFailure extends Failure {
-  const RuleFailure(this.detail);
+  const new(this.detail);
   final String detail;
   @override
   String get message => detail;
 }
 
 final class RateLimitedFailure extends Failure {
-  const RateLimitedFailure(this.waitSeconds);
+  const new(this.waitSeconds);
   final int waitSeconds;
   @override
   String get message => 'Please wait $waitSeconds seconds before trying again.';
 }
 
 final class ServerFailure extends Failure {
-  const ServerFailure({this.correlationId, this.detail});
+  const new({this.correlationId, this.detail});
   final String? correlationId;
   final String? detail;
   @override
   String get message =>
-      '${detail ?? 'Something went wrong.'} Reference: ${correlationId ?? 'unavailable'}';
+      '${detail ?? 'Something went wrong.'} '
+      'Reference: ${correlationId ?? 'unavailable'}';
 }
 
 final class NoAnswerFailure extends Failure {
-  const NoAnswerFailure();
+  const new();
   @override
   String get message => "You're offline, or we couldn't reach the server.";
 }

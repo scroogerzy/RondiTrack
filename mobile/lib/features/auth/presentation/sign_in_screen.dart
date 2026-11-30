@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/network/failure.dart';
-import '../auth_session.dart';
+import 'package:ronditrack_mobile/core/network/failure.dart';
+import 'package:ronditrack_mobile/features/auth/auth_session.dart';
 
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({this.from, super.key});
+  const new({this.from, super.key});
 
   final String? from;
 
@@ -42,7 +42,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       await ref
           .read(authSessionProvider.notifier)
           .signIn(_email.text.trim(), _password.text);
-    } catch (error) {
+    } on Object catch (error) {
       if (mounted) {
         setState(() {
           _error = error is Failure ? error.message : 'Unable to sign in.';
@@ -148,15 +148,16 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                         final location = Uri(
                           path: '/register',
                           queryParameters: {
-                            if (widget.from != null) 'from': widget.from!,
+                            if (widget.from != null) 'from': widget.from,
                           },
                         ).toString();
+                        final messenger = ScaffoldMessenger.of(context);
                         final registeredEmail = await context.push<String>(
                           location,
                         );
                         if (!mounted || registeredEmail == null) return;
                         _email.text = registeredEmail;
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        messenger.showSnackBar(
                           const SnackBar(
                             content: Text(
                               'Account created. Sign in with your new account.',

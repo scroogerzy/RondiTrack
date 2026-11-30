@@ -20,7 +20,7 @@ class _MemoryStore implements RefreshCredentialStore {
 }
 
 class _FakeApi extends RondiApi {
-  _FakeApi(this.onRefresh) : super(Dio());
+  new(this.onRefresh) : super(Dio());
 
   final Future<Map<String, dynamic>> Function() onRefresh;
   int homeCalls = 0;

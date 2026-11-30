@@ -1,8 +1,7 @@
 import 'package:dio/dio.dart';
 
 class SafeApiLogInterceptor extends Interceptor {
-  SafeApiLogInterceptor({void Function(String message)? write})
-    : _write = write ?? print;
+  new({void Function(String message)? write}) : _write = write ?? print;
 
   final void Function(String message) _write;
 
@@ -31,13 +30,13 @@ class SafeApiLogInterceptor extends Interceptor {
   }
 
   @override
-  void onError(DioException error, ErrorInterceptorHandler handler) {
-    final response = error.response;
+  void onError(DioException err, ErrorInterceptorHandler handler) {
+    final response = err.response;
     final correlationId = response?.headers.value('X-Correlation-ID') ?? 'none';
     _write(
-      'API ${error.requestOptions.method} ${error.requestOptions.path} '
+      'API ${err.requestOptions.method} ${err.requestOptions.path} '
       '${response?.statusCode ?? 'no-response'} correlationId=$correlationId',
     );
-    handler.next(error);
+    handler.next(err);
   }
 }

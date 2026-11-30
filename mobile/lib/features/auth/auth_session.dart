@@ -13,7 +13,7 @@ import 'package:ronditrack_mobile/features/invites/data/invite_repository.dart';
 import 'package:ronditrack_mobile/features/payouts/presentation/payout_order_controller.dart';
 
 class AuthSession {
-  const AuthSession({
+  const new({
     required this.userId,
     required this.email,
     required this.expiresAt,
@@ -38,14 +38,15 @@ class AuthSessionController extends Notifier<AuthSession?> {
   /// Clears every account-scoped in-memory provider before another person can
   /// use this device. The providers are reloaded under the next account.
   void _invalidateAccountScopedState() {
-    ref.invalidate(homeControllerProvider);
-    ref.invalidate(homeRepositoryProvider);
-    ref.invalidate(stokvelDetailProvider);
-    ref.invalidate(activityFeedProvider);
-    ref.invalidate(activityRepositoryProvider);
-    ref.invalidate(payoutOrderProvider);
-    ref.invalidate(payoutOrderRepositoryProvider);
-    ref.invalidate(invitePreviewProvider);
+    ref
+      ..invalidate(homeControllerProvider)
+      ..invalidate(homeRepositoryProvider)
+      ..invalidate(stokvelDetailProvider)
+      ..invalidate(activityFeedProvider)
+      ..invalidate(activityRepositoryProvider)
+      ..invalidate(payoutOrderProvider)
+      ..invalidate(payoutOrderRepositoryProvider)
+      ..invalidate(invitePreviewProvider);
   }
 
   @override
@@ -124,7 +125,7 @@ class AuthSessionController extends Notifier<AuthSession?> {
       _invalidateAccountScopedState();
       state = AuthSession(userId: userId, email: '', expiresAt: expiry);
       restoreState.setPhase(AuthRestorePhase.signedIn);
-    } catch (error) {
+    } on Object catch (error) {
       if (_disposed || generation != _tokens.sessionGeneration) return;
 
       if (_isRefreshUnauthorized(error)) {
@@ -188,7 +189,7 @@ class AuthSessionController extends Notifier<AuthSession?> {
       ref
           .read(authRestoreStateProvider.notifier)
           .setPhase(AuthRestorePhase.signedIn);
-    } catch (error) {
+    } on Object catch (error) {
       if (generation == _tokens.sessionGeneration) {
         await _tokens.clear();
         state = null;
@@ -216,7 +217,7 @@ class AuthSessionController extends Notifier<AuthSession?> {
       await _api
           .logout(refreshCookie: refreshCookie)
           .timeout(const Duration(seconds: 2));
-    } catch (_) {
+    } on Object catch (_) {
       // Local sign-out is final even when server-side revocation is offline.
     }
   }

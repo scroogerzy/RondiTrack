@@ -14,9 +14,10 @@ class AuthRefreshNotifier extends ChangeNotifier {
 
 final authRefreshListenableProvider = Provider<AuthRefreshNotifier>((ref) {
   final notifier = AuthRefreshNotifier();
-  ref.listen(authSessionProvider, (previous, next) => notifier.refresh());
-  ref.listen(authRestoreStateProvider, (previous, next) => notifier.refresh());
-  ref.onDispose(notifier.dispose);
+  ref
+    ..listen(authSessionProvider, (previous, next) => notifier.refresh())
+    ..listen(authRestoreStateProvider, (previous, next) => notifier.refresh())
+    ..onDispose(notifier.dispose);
   return notifier;
 });
 

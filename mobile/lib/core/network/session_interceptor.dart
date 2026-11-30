@@ -7,7 +7,7 @@ import 'package:ronditrack_mobile/core/network/access_token_store.dart';
 /// one refresh across concurrent 401 responses. The refresh client has no
 /// session interceptor, so it cannot wait on itself.
 class SessionInterceptor extends Interceptor {
-  SessionInterceptor({
+  new({
     required this.apiDio,
     required this.refreshDio,
     required this.tokens,
@@ -47,7 +47,7 @@ class SessionInterceptor extends Interceptor {
       path.endsWith('/api/v1/auth/refresh');
 
   @override
-  void onRequest(
+  Future<void> onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
@@ -97,7 +97,7 @@ class SessionInterceptor extends Interceptor {
   }
 
   @override
-  void onResponse(
+  Future<void> onResponse(
     Response<dynamic> response,
     ResponseInterceptorHandler handler,
   ) async {
@@ -126,24 +126,27 @@ class SessionInterceptor extends Interceptor {
   }
 
   @override
-  void onError(DioException error, ErrorInterceptorHandler handler) async {
-    final request = error.requestOptions;
+  Future<void> onError(
+    DioException err,
+    ErrorInterceptorHandler handler,
+  ) async {
+    final request = err.requestOptions;
     final path = _path(request);
-    if (error.response?.statusCode != 401 ||
+    if (err.response?.statusCode != 401 ||
         _isAuthRoute(path) ||
         request.extra[_retriedKey] == true) {
-      handler.next(error);
+      handler.next(err);
       return;
     }
 
     final sentToken = request.extra[_sentTokenKey] as String?;
     final requestGeneration = request.extra[_generationKey] as int?;
     if (sentToken == null || requestGeneration == null) {
-      handler.next(error);
+      handler.next(err);
       return;
     }
     if (requestGeneration != tokens.sessionGeneration) {
-      handler.next(error);
+      handler.next(err);
       return;
     }
 
@@ -160,7 +163,7 @@ class SessionInterceptor extends Interceptor {
         expectedGeneration: requestGeneration,
       );
       if (requestGeneration != tokens.sessionGeneration) {
-        handler.next(error);
+        handler.next(err);
         return;
       }
       await _retryWithToken(request, newToken, handler);

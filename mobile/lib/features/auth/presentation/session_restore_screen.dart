@@ -4,7 +4,7 @@ import 'package:ronditrack_mobile/features/auth/auth_restore_state.dart';
 import 'package:ronditrack_mobile/features/auth/auth_session.dart';
 
 class SessionRestoreScreen extends ConsumerWidget {
-  const SessionRestoreScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -30,7 +30,7 @@ class SessionRestoreScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                   if (failed)
-                    Text(
+                    const Text(
                       'Check your connection and try again. Your saved sign-in '
                       'has not been removed.',
                       textAlign: TextAlign.center,

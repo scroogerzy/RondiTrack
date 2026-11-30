@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +22,7 @@ class _MemoryStore implements RefreshCredentialStore {
 }
 
 class _SessionApi extends RondiApi {
-  _SessionApi() : super(Dio());
+  new() : super(Dio());
 
   @override
   Future<Map<String, dynamic>> refresh() async => {

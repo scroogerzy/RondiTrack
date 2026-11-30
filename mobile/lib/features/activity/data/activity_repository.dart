@@ -3,7 +3,7 @@ import 'package:ronditrack_mobile/core/auth/fake_auth.dart';
 import 'package:ronditrack_mobile/core/data/app_data_mode.dart';
 import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 
-import 'api_activity_repository.dart';
+import 'package:ronditrack_mobile/features/activity/data/api_activity_repository.dart';
 
 import 'package:ronditrack_mobile/features/activity/domain/activity_item.dart';
 part 'activity_repository.g.dart';

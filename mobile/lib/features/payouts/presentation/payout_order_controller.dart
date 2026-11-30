@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:ronditrack_mobile/core/data/app_data_mode.dart';
 import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 import 'package:ronditrack_mobile/features/home/presentation/home_controller.dart';
@@ -14,7 +15,8 @@ final payoutOrderRepositoryProvider = Provider<PayoutOrderRepository>((ref) {
   return const FakePayoutOrderRepository();
 });
 
-final payoutOrderProvider =
+final FutureProviderFamily<PayoutOrder?, ({String cycleId, String stokvelId})>
+payoutOrderProvider =
     FutureProvider.family<PayoutOrder?, ({String stokvelId, String cycleId})>((
       ref,
       key,
@@ -27,7 +29,7 @@ final payoutOrderProvider =
 
       if (!isMember) return null;
 
-      return ref
+      return await ref
           .watch(payoutOrderRepositoryProvider)
           .load(key.stokvelId, key.cycleId);
     });

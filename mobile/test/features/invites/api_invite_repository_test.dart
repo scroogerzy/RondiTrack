@@ -7,7 +7,7 @@ import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 import 'package:ronditrack_mobile/features/invites/data/invite_repository.dart';
 
 class _RecordingAdapter implements HttpClientAdapter {
-  _RecordingAdapter(this.body);
+  new(this.body);
 
   final Map<String, Object?> body;
   RequestOptions? request;

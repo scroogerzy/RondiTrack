@@ -32,13 +32,14 @@ final apiDioProvider = Provider<Dio>((ref) {
     ),
   );
   apiDio.interceptors.add(SafeApiLogInterceptor());
-  ref.onDispose(apiDio.close);
-  ref.onDispose(refreshDio.close);
+  ref
+    ..onDispose(apiDio.close)
+    ..onDispose(refreshDio.close);
   return apiDio;
 });
 
 class RondiApi {
-  RondiApi(this.dio);
+  new(this.dio);
 
   final Dio dio;
 
@@ -83,9 +84,7 @@ class RondiApi {
   Future<void> logout({String? refreshCookie}) async {
     await dio.post<void>(
       '/api/v1/auth/logout',
-      options: Options(
-        headers: {if (refreshCookie != null) 'Cookie': refreshCookie},
-      ),
+      options: Options(headers: {'Cookie': ?refreshCookie}),
     );
   }
 
@@ -103,10 +102,7 @@ class RondiApi {
   }) => _map(
     'GET',
     '/api/v1/activity',
-    query: {
-      'pageSize': pageSize,
-      if (pageToken != null) 'pageToken': pageToken,
-    },
+    query: {'pageSize': pageSize, 'pageToken': ?pageToken},
   );
 
   Future<Map<String, dynamic>> stokvel(String id) =>
@@ -130,7 +126,7 @@ class RondiApi {
     query: {
       'pageSize': pageSize,
       'sortDirection': sortDirection,
-      if (pageToken != null) 'pageToken': pageToken,
+      'pageToken': ?pageToken,
     },
   );
 
@@ -150,8 +146,8 @@ class RondiApi {
     query: {
       'pageSize': pageSize,
       'sortDirection': sortDirection,
-      if (pageToken != null) 'pageToken': pageToken,
-      if (userId != null) 'userId': userId,
+      'pageToken': ?pageToken,
+      'userId': ?userId,
     },
   );
 

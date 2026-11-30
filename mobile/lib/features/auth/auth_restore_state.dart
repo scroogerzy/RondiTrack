@@ -9,9 +9,9 @@ enum AuthRestorePhase {
 }
 
 class AuthRestoreState {
-  const AuthRestoreState({required this.phase, this.message});
+  const new({required this.phase, this.message});
 
-  const AuthRestoreState.signedOut() : this(phase: AuthRestorePhase.signedOut);
+  const new signedOut() : this(phase: AuthRestorePhase.signedOut);
 
   final AuthRestorePhase phase;
   final String? message;

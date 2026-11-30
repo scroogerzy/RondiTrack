@@ -5,7 +5,7 @@ import 'package:ronditrack_mobile/core/network/failure.dart';
 import 'package:ronditrack_mobile/core/network/rondi_api.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
-  const RegisterScreen({this.from, super.key});
+  const new({this.from, super.key});
 
   final String? from;
 

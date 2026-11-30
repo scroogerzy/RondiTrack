@@ -1,3 +1,4 @@
+// Long widget expressions are kept together so related layout properties remain easy to review.
 // ignore_for_file: lines_longer_than_80_chars
 
 import 'package:flutter/material.dart';
@@ -8,7 +9,7 @@ import 'package:ronditrack_mobile/features/home/presentation/home_controller.dar
 import 'package:ronditrack_mobile/features/navigation/app_routes.dart';
 
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -102,7 +103,7 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _ArrearsChip extends StatelessWidget {
-  const _ArrearsChip({required this.amount});
+  const new({required this.amount});
 
   final String amount;
 

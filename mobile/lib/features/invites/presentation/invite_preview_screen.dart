@@ -8,7 +8,7 @@ import 'package:ronditrack_mobile/features/invites/data/invite_repository.dart';
 import 'package:ronditrack_mobile/features/invites/domain/invite_preview.dart';
 
 class InvitePreviewScreen extends ConsumerStatefulWidget {
-  const InvitePreviewScreen({required this.code, super.key});
+  const new({required this.code, super.key});
 
   final String code;
 
@@ -178,7 +178,7 @@ class _InvitePreviewScreenState extends ConsumerState<InvitePreviewScreen> {
 }
 
 class _InviteLoadFailure extends StatelessWidget {
-  const _InviteLoadFailure({required this.message, required this.onRetry});
+  const new({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -200,7 +200,7 @@ class _InviteLoadFailure extends StatelessWidget {
 }
 
 class _InviteDetail extends StatelessWidget {
-  const _InviteDetail({required this.label, required this.value});
+  const new({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -219,7 +219,7 @@ class _InviteDetail extends StatelessWidget {
 }
 
 class _JoinResult extends StatelessWidget {
-  const _JoinResult({
+  const new({
     required this.message,
     required this.actionLabel,
     required this.onPressed,

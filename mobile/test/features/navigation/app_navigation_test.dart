@@ -2,16 +2,15 @@
 // ignore_for_file: cascade_invocations
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ronditrack_mobile/app/app.dart';
+import 'package:ronditrack_mobile/core/config/app_config.dart';
+import 'package:ronditrack_mobile/features/auth/auth_session.dart';
+import 'package:ronditrack_mobile/features/home/data/home_repository.dart';
+import 'package:ronditrack_mobile/features/invites/data/invite_repository.dart';
+import 'package:ronditrack_mobile/features/navigation/app_router.dart';
 
 import '../../support/fake_auth_session.dart';
 import '../../support/fake_invite_repository.dart';
-
-import 'package:ronditrack_mobile/features/invites/data/invite_repository.dart';
-import 'package:ronditrack_mobile/features/auth/auth_session.dart';
-import 'package:ronditrack_mobile/app/app.dart';
-import 'package:ronditrack_mobile/core/config/app_config.dart';
-import 'package:ronditrack_mobile/features/home/data/home_repository.dart';
-import 'package:ronditrack_mobile/features/navigation/app_router.dart';
 
 void main() {
   testWidgets('signed out app is gated by sign in', (tester) async {

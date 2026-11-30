@@ -1,12 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import '../../../core/network/failure.dart';
-import '../../../core/network/rondi_api.dart';
-import '../domain/activity_item.dart';
-import 'activity_repository.dart';
+import 'package:ronditrack_mobile/core/network/failure.dart';
+import 'package:ronditrack_mobile/core/network/rondi_api.dart';
+import 'package:ronditrack_mobile/features/activity/data/activity_repository.dart';
+import 'package:ronditrack_mobile/features/activity/domain/activity_item.dart';
 
 class ApiActivityRepository implements ActivityRepository {
-  ApiActivityRepository(this.api);
+  new(this.api);
   final RondiApi api;
 
   @override
@@ -33,6 +32,7 @@ final apiActivityRepositoryProvider = Provider<ApiActivityRepository>(
   (ref) => ApiActivityRepository(ref.watch(rondiApiProvider)),
 );
 
-final apiActivityFeedProvider = FutureProvider((ref) {
-  return ref.watch(apiActivityRepositoryProvider).loadActivity();
-});
+final FutureProvider<List<ActivityItem>> apiActivityFeedProvider =
+    FutureProvider((ref) {
+      return ref.watch(apiActivityRepositoryProvider).loadActivity();
+    });
