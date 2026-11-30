@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The three capstone demo personas available to fake sign-in.
 class FakeAuthState {
@@ -37,5 +37,3 @@ class FakeAuthController extends Notifier<FakeAuthState> {
 final fakeAuthProvider = NotifierProvider<FakeAuthController, FakeAuthState>(
   FakeAuthController.new,
 );
-
-

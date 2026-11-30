@@ -1,6 +1,7 @@
 // Keep long UI expressions readable; avoid awkward line breaks.
 // ignore_for_file: lines_longer_than_80_chars
 import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -190,7 +191,14 @@ class StokvelDetailScreen extends ConsumerWidget {
             ListTile(
               title: Text(action.label),
               leading: const Icon(Icons.lock_outline),
-              subtitle: Text(action == StokvelAction.pay ? 'Record a contribution for this cycle.' : 'Available to your membership role.'),
+              subtitle: Text(
+                action == StokvelAction.pay
+                    ? 'Record a contribution for this cycle.'
+                    : 'Available to your membership role.',
+              ),
+              onTap: action == StokvelAction.pay
+                  ? () => _recordContribution(context, ref, item)
+                  : null,
             ),
         ],
       );
@@ -242,36 +250,39 @@ Future<void> _recordContribution(
     return;
   }
 
-  final cents = int.parse(parts[0]) * 100 +
+  final cents =
+      int.parse(parts[0]) * 100 +
       (parts.length == 2 ? int.parse(parts[1].padRight(2, '0')) : 0);
   if (cents <= 0 || item.currentCycle == null) return;
 
   try {
     final random = Random.secure();
-    final key = 'mobile-${DateTime.now().microsecondsSinceEpoch}-'
+    final key =
+        'mobile-${DateTime.now().microsecondsSinceEpoch}-'
         '${random.nextInt(1 << 32).toRadixString(16)}';
 
-    await ref.read(rondiApiProvider).recordContribution(
-      stokvelId: item.homeItem.stokvelId,
-      cycleId: item.currentCycle!.id,
-      userId: item.currentUserId,
-      amountInCents: cents,
-      idempotencyKey: key,
-    );
+    await ref
+        .read(rondiApiProvider)
+        .recordContribution(
+          stokvelId: item.homeItem.stokvelId,
+          cycleId: item.currentCycle!.id,
+          userId: item.currentUserId,
+          amountInCents: cents,
+          idempotencyKey: key,
+        );
 
     ref.invalidate(stokvelDetailProvider(item.homeItem.stokvelId));
     ref.invalidate(homeControllerProvider);
 
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Contribution recorded.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Contribution recorded.')));
     }
   } catch (error) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 }

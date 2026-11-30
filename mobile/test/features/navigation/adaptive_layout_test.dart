@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ronditrack_mobile/app/app.dart';
+
 import '../../support/fake_auth_session.dart';
+
 import 'package:ronditrack_mobile/features/auth/auth_session.dart';
 import 'package:ronditrack_mobile/core/config/app_config.dart';
 import 'package:ronditrack_mobile/features/home/data/home_repository.dart';
@@ -23,7 +25,7 @@ void main() {
       ProviderScope(
         retry: (count, error) => null,
         overrides: [
-        authSessionProvider.overrideWith(FakeAuthSessionController.new),
+          authSessionProvider.overrideWith(FakeAuthSessionController.new),
           appConfigProvider.overrideWithValue(
             AppConfig('dev', Uri.parse('http://localhost')),
           ),
@@ -35,9 +37,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(RondiTrackApp)),
-    );
     await signInWithDemoCredentials(tester);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
@@ -63,7 +62,7 @@ void main() {
       ProviderScope(
         retry: (count, error) => null,
         overrides: [
-        authSessionProvider.overrideWith(FakeAuthSessionController.new),
+          authSessionProvider.overrideWith(FakeAuthSessionController.new),
           appConfigProvider.overrideWithValue(
             AppConfig('dev', Uri.parse('http://localhost')),
           ),

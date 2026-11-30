@@ -1,18 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../config/app_config.dart';
-import 'access_token_store.dart';
-import 'safe_api_log_interceptor.dart';
-
-final accessTokenStoreProvider = Provider<AccessTokenStore>(
-  (ref) => AccessTokenStore(),
-);
+import 'package:ronditrack_mobile/core/config/app_config.dart';
+import 'package:ronditrack_mobile/core/network/access_token_store.dart';
+import 'package:ronditrack_mobile/core/network/safe_api_log_interceptor.dart';
+import 'package:ronditrack_mobile/core/network/session_interceptor.dart';
 
 final apiDioProvider = Provider<Dio>((ref) {
   final config = ref.watch(appConfigProvider);
   final tokenStore = ref.watch(accessTokenStoreProvider);
-
   final options = BaseOptions(
     baseUrl: config.apiBaseUrl.toString(),
     connectTimeout: const Duration(seconds: 10),
@@ -24,118 +20,21 @@ final apiDioProvider = Provider<Dio>((ref) {
     },
   );
 
-  final dio = Dio(options);
+  final apiDio = Dio(options);
   final refreshDio = Dio(options);
-  Future<String>? refreshInFlight;
-
-  Future<String> refreshAccessToken() {
-    final existing = refreshInFlight;
-    if (existing != null) return existing;
-
-    final future = refreshDio
-        .post<Map<String, dynamic>>('/api/v1/auth/refresh')
-        .then((response) async {
-          final token = response.data?['accessToken']?.toString();
-          if (token == null || token.isEmpty) {
-            throw const FormatException('Refresh returned no access token.');
-          }
-          await tokenStore.set(token);
-          return token;
-        });
-
-    refreshInFlight = future;
-    return future.whenComplete(() => refreshInFlight = null);
-  }
-
-  void captureRefreshCookie(Response<dynamic> response) {
-    final values = response.headers.map['set-cookie'] ?? const <String>[];
-    for (final header in values) {
-      final match = RegExp(r'(?i)refresh_token=([^;]+)').firstMatch(header);
-      if (match != null) {
-        tokenStore.saveRefreshCookie('refresh_token=${match.group(1)}');
-      }
-    }
-  }
-
-  void attachRefreshCookie(RequestOptions options) {
-    final cookie = tokenStore.refreshCookie;
-    if (cookie != null &&
-        (options.path.contains('/auth/refresh') ||
-            options.path.contains('/auth/logout'))) {
-      options.headers['Cookie'] = cookie;
-    }
-  }
-
-  dio.interceptors.add(
-    InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        try {
-          await tokenStore.load();
-          final token = tokenStore.token;
-          if (token != null && token.isNotEmpty) {
-            options.headers['Authorization'] = 'Bearer $token';
-          }
-          attachRefreshCookie(options);
-          handler.next(options);
-        } catch (error) {
-          handler.reject(DioException(requestOptions: options, error: error));
-        }
-      },
-      onResponse: (response, handler) {
-        captureRefreshCookie(response);
-        handler.next(response);
-      },
-      onError: (error, handler) async {
-        final request = error.requestOptions;
-        final path = request.path;
-        final isAuthRoute =
-            path.contains('/auth/login') ||
-            path.contains('/auth/register') ||
-            path.contains('/auth/refresh') ||
-            path.contains('/auth/logout');
-
-        if (error.response?.statusCode != 401 ||
-            isAuthRoute ||
-            request.extra['retriedAfterRefresh'] == true) {
-          handler.next(error);
-          return;
-        }
-
-        try {
-          final newToken = await refreshAccessToken();
-          request
-            ..headers['Authorization'] = 'Bearer $newToken'
-            ..extra['retriedAfterRefresh'] = true;
-
-          handler.resolve(await dio.fetch<dynamic>(request));
-        } catch (_) {
-          await tokenStore.clear();
-          handler.next(error);
-        }
-      },
+  refreshDio.interceptors.add(SafeApiLogInterceptor());
+  apiDio.interceptors.add(
+    SessionInterceptor(
+      apiDio: apiDio,
+      refreshDio: refreshDio,
+      tokens: tokenStore,
+      config: config,
     ),
   );
-
-  refreshDio.interceptors.add(
-    InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        await tokenStore.load();
-        final cookie = tokenStore.refreshCookie;
-        if (cookie != null) options.headers['Cookie'] = cookie;
-        handler.next(options);
-      },
-      onResponse: (response, handler) {
-        captureRefreshCookie(response);
-        handler.next(response);
-      },
-    ),
-  );
-
-  dio.interceptors.add(SafeApiLogInterceptor());
-
-  ref.onDispose(dio.close);
+  apiDio.interceptors.add(SafeApiLogInterceptor());
+  ref.onDispose(apiDio.close);
   ref.onDispose(refreshDio.close);
-  return dio;
+  return apiDio;
 });
 
 class RondiApi {
@@ -181,9 +80,20 @@ class RondiApi {
   Future<Map<String, dynamic>> refresh() =>
       _map('POST', '/api/v1/auth/refresh');
 
-  Future<void> logout() async {
-    await dio.post<void>('/api/v1/auth/logout');
+  Future<void> logout({String? refreshCookie}) async {
+    await dio.post<void>(
+      '/api/v1/auth/logout',
+      options: Options(
+        headers: {if (refreshCookie != null) 'Cookie': refreshCookie},
+      ),
+    );
   }
+
+  Future<Map<String, dynamic>> invitePreview(String code) =>
+      _map('GET', '/api/v1/invites/${Uri.encodeComponent(code)}');
+
+  Future<Map<String, dynamic>> joinInvite(String code) =>
+      _map('POST', '/api/v1/invites/${Uri.encodeComponent(code)}/join');
 
   Future<Map<String, dynamic>> home() => _map('GET', '/api/v1/me/home');
 

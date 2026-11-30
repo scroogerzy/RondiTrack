@@ -2118,3 +2118,76 @@ The mobile application now includes API-backed authentication:
 | `flutter analyze` | 125 diagnostics reported; analysis is not clean |
 
 The successful test run confirms the current automated mobile test suite passes. It does not, by itself, confirm authentication against a deployed production API. The analyzer diagnostics still need review.
+
+<!-- ASSIGNMENT_11_2_MOBILE_AUTH_START -->
+
+## Assignment 11.2 â€” RondiTrack Mobile Sign-in
+
+**Status snapshot:** 30 November 2026. This records the implemented mobile work and the verification actually completed; it does not claim final submission readiness.
+
+### Contract notes â€” Auth
+
+**API source commit inspected:** `31471e698d60237b17bb16714ab454b337fb5ad4` (the RondiTrack API is in this repository).
+
+| Operation | Request | API response and session effect |
+|---|---|---|
+| Register | `POST /api/v1/auth/register` with `{ fullName, email, password }` | `201` with `{ id, fullName, email }`. Registration does not issue an access token or refresh cookie; the person signs in next. |
+| Login | `POST /api/v1/auth/login` with `{ email, password }` | `200` with `{ accessToken, expiresAt }` and a `Set-Cookie` refresh token. |
+| Refresh | `POST /api/v1/auth/refresh` with the refresh cookie; no JSON body | `200` with a new `{ accessToken, expiresAt }` and a rotated refresh cookie. |
+| Logout | `POST /api/v1/auth/logout` with the refresh cookie; no JSON body | `204 No Content`. The API deletes the cookie and revokes the login family; local sign-out must not depend on this response. |
+
+The refresh cookie is named `refresh_token` by the API contract, scoped to `Path=/api/v1/auth`, and has `HttpOnly`, `Secure` and `SameSite=Strict` attributes. Its `Expires` value is the API-issued refresh-token expiry (seven days under the current `JwtOptions.RefreshTokenDays` setting). The access-token response carries its expiry as `expiresAt`; the API's access-token lifetime is 15 minutes. A safe redacted header shape is:
+
+``text
+Set-Cookie: refresh_token=<redacted>; Path=/api/v1/auth; Expires=<API-issued expiry>; Secure; HttpOnly; SameSite=Strict
+``
+
+The access JWT contains `sub`, `email`, `jti` and the platform-wide `role` claim. Stokvel membership and stokvel-specific roles are not token claims: the API resolves those from `StokvelMembers` for the relevant stokvel.
+
+Refresh rotates one-time refresh tokens. Reuse of a spent/revoked token returns `401` and revokes the still-active tokens in that login family. Logout revokes the family and returns `204` even when no refresh cookie is supplied. **Assignment 8.2 grace-window note:** the API has had refresh grace behavior; its exact configuration key and the value that disables it still need to be confirmed from the current API configuration before the live reuse test. Do not claim that the grace window was disabled by the current mobile run.
+
+Login is rate-limited by client IP (default five attempts per 60-second window). The login limiter returns `429` with `Retry-After`. The register action has no explicit `EnableRateLimiting` policy in the inspected controller. The limiter counts requests, including successful login requests.
+
+Invitation contract used by the mobile join flow:
+
+- `GET /api/v1/invites/{code}` is public. A valid code returns `200` with the stokvel preview; an unknown code returns `404` (`code: unknown`); an expired code returns `410` (`code: expired`).
+- `POST /api/v1/invites/{code}/join` requires an authenticated user. Success returns `200` with `{ stokvelId, joined: true }`; an unknown code returns `404`; an expired code returns `410`; an existing member returns `409` (`code: already-member`); an unauthenticated request is refused with `401`.
+
+### The mobile session
+
+- The access token is held in memory by the mobile access-token store with its expiry. It is not persisted, logged, or sent to non-auth storage.
+- The refresh token is parsed from `Set-Cookie` using the cookie name supplied by the selected flavour's configuration and persisted through the secure-storage adapter (`flutter_secure_storage`). The cookie is sent only to the refresh and logout endpoints.
+- Auth and session requests use Dio so the app can inspect response headers and explicitly handle `Set-Cookie`/`Cookie`; the API wrapper uses the same Dio client for the app's requests.
+- The session interceptor uses a separate refresh Dio client to avoid intercepting its own refresh call. Concurrent refresh work is single-flight; a late 401 sent with an old access token is replayed with the newer token instead of triggering another refresh.
+- A refresh-endpoint `401` ends the session. A `403`, `429`, `500` or network failure must not be treated as proof that the refresh token is invalid.
+- Restore uses signed-out, signed-in and restoring states. During restoration the router shows the splash; an offline restore remains recoverable rather than flashing the sign-in form.
+- Sign-out clears local credentials first and invalidates account-scoped providers (home, stokvel detail, activity, payout and invite state) before the API logout attempt. A late refresh from the previous session must not restore that session.
+
+### Running against the API
+
+No seed password is supplied through `--dart-define`. Use the selected mobile flavour's API base URL and refresh-cookie configuration. The optional PowerShell live smoke test reads `ROND_TRACK_API_BASE_URL`. The live reuse/concurrency verification must be run against the API with the Assignment 8.2 grace window disabled; that setting is not yet recorded above, and the latest local run skipped the live API check because the environment variable was not set.
+
+### Decisions and version notes
+
+- **Auth transport:** Dio is used because the refresh cookie is carried in response headers and must be read manually; the mobile code also needs to send the cookie explicitly on refresh/logout.
+- **Secure storage:** `flutter_secure_storage` is pinned at `11.2.0` behind the app's storage interface so tests can use an in-memory implementation.
+- **Refresh margin:** record the exact configured early-refresh duration from `mobile/lib/core/network/session_interceptor.dart` before final submission; it is intentionally not guessed in this status note.
+- **Android backup:** confirm from `mobile/android/app/src/main/AndroidManifest.xml` and any backup/data-extraction rules that backup is disabled or secure-storage data is excluded before claiming this requirement complete.
+- **Dependency age:** the lockfile is pinned, but verify the release age of all direct and transitive dependencies against the two-week requirement. The last dependency restore reported newer versions available; it did not prove their release ages.
+
+### Verification snapshot
+
+| Check | Latest captured result |
+|---|---|
+| `dart format --output=none --set-exit-if-changed .` | Passed; no formatting changes required on the final check |
+| `flutter test` | **77 passed, 0 failed** |
+| Security mutation checks | **Three mutants killed**: single-flight guard, stale-401 replay guard, and refresh-429 credential-preservation guard |
+| `dart analyze --fatal-warnings` | Completed; 140 info diagnostics were still reported |
+| Required `dart analyze --fatal-infos` | **Not clean**; the 140 info diagnostics remain an outstanding requirement |
+| Live API auth check | Skipped; `ROND_TRACK_API_BASE_URL` was not configured |
+| Frontend API type generation | `npm run api:types` completed successfully |
+| GitHub Actions | Not yet verified for this pushed revision; inspect the branch run after publishing |
+
+Screenshots and the PR demonstration evidence are still required: restored splash, refresh/retry console, offline restore, secure-storage before/after sign-out, shared-phone account switch, invite-link flow, registration validation, wrong-password response, 429 wait, live API output, mutation failures and green CI.
+
+<!-- ASSIGNMENT_11_2_MOBILE_AUTH_END -->

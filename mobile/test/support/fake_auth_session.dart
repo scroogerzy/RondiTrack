@@ -1,11 +1,26 @@
-﻿import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ronditrack_mobile/features/auth/auth_restore_state.dart';
 import 'package:ronditrack_mobile/features/auth/auth_session.dart';
 
 class FakeAuthSessionController extends AuthSessionController {
+  bool _disposed = false;
+
   @override
-  AuthSession? build() => null;
+  AuthSession? build() {
+    _disposed = false;
+    ref.onDispose(() => _disposed = true);
+    scheduleMicrotask(() {
+      if (!_disposed) {
+        ref
+            .read(authRestoreStateProvider.notifier)
+            .setPhase(AuthRestorePhase.signedOut);
+      }
+    });
+    return null;
+  }
 
   @override
   Future<void> signIn(String email, String password) async {

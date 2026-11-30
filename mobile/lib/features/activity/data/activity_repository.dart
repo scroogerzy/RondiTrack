@@ -1,8 +1,10 @@
-﻿import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:ronditrack_mobile/core/auth/fake_auth.dart';
 import 'package:ronditrack_mobile/core/data/app_data_mode.dart';
 import 'package:ronditrack_mobile/core/network/rondi_api.dart';
+
 import 'api_activity_repository.dart';
+
 import 'package:ronditrack_mobile/features/activity/domain/activity_item.dart';
 part 'activity_repository.g.dart';
 
@@ -40,10 +42,9 @@ class FakeActivityRepository implements ActivityRepository {
 @Riverpod(keepAlive: true)
 ActivityRepository activityRepository(Ref ref) =>
     ref.watch(appDataModeProvider) == AppDataMode.api
-        ? ApiActivityRepository(ref.watch(rondiApiProvider))
-        : FakeActivityRepository(ref.watch(fakeAuthProvider).email);
+    ? ApiActivityRepository(ref.watch(rondiApiProvider))
+    : FakeActivityRepository(ref.watch(fakeAuthProvider).email);
 
 @riverpod
 Future<List<ActivityItem>> activityFeed(Ref ref) =>
     ref.watch(activityRepositoryProvider).loadActivity();
-

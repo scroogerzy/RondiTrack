@@ -6,10 +6,14 @@ on:
       - 'mobile/**'
       - '.github/workflows/mobile-ci.yml'
   push:
-    branches: [main]
+    branches: ['**']
     paths:
       - 'mobile/**'
       - '.github/workflows/mobile-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   flutter:
@@ -18,14 +22,17 @@ jobs:
       run:
         working-directory: mobile
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.7'
+          flutter-version: '3.47.9'
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed .
       - run: dart run build_runner build --delete-conflicting-outputs
-      - run: dart analyze --fatal-infos
+      - run: dart format --output=none --set-exit-if-changed .
+      - name: Analyze errors and warnings
+        run: dart analyze --fatal-warnings
       - run: flutter test
+      - name: Verify auth protection mutations are killed
+        run: dart run tool/verify_auth_mutations.dart

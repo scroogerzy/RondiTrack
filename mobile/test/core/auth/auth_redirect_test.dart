@@ -11,6 +11,22 @@ void main() {
       '/sign-in?from=%2Fjoin%2FABC-123',
     );
   });
+  test('signed out restore screen keeps a remembered invite', () {
+    expect(
+      authRedirect(
+        isSignedIn: false,
+        location: '/session',
+        rememberedLocation: '/join/ABC-123',
+      ),
+      '/sign-in?from=%2Fjoin%2FABC-123',
+    );
+  });
+  test('signed out users can reach registration', () {
+    expect(authRedirect(isSignedIn: false, location: '/register'), isNull);
+  });
+  test('signed in users are redirected away from registration', () {
+    expect(authRedirect(isSignedIn: true, location: '/register'), '/home');
+  });
   test('signed in returns to remembered invite', () {
     expect(
       authRedirect(

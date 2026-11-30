@@ -1,8 +1,10 @@
-﻿import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:ronditrack_mobile/core/auth/fake_auth.dart';
 import 'package:ronditrack_mobile/core/data/app_data_mode.dart';
 import 'package:ronditrack_mobile/core/network/rondi_api.dart';
+
 import 'api_home_repository.dart';
+
 import 'package:ronditrack_mobile/core/money/cents.dart';
 import 'package:ronditrack_mobile/features/home/domain/home_models.dart';
 import 'package:ronditrack_mobile/features/home/domain/home_repository.dart';

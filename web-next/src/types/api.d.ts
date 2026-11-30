@@ -945,6 +945,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /**
+         * Record the payout for the server-selected cycle recipient
+         * @description Treasurer-only. The recipient is determined by the payout-order contract; the mobile client must not calculate it.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1349,6 +1353,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/stokvels/{stokvelId}/cycles/{cycleId}/payout-order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the server-defined payout rotation for a cycle
+         * @description Returns members in canonical payout order. Order is membership join order (JoinedAtUtc, then UserId); cycle periods rotate through that stable sequence. Clients must preserve response order and must not derive the next recipient.
+         */
+        get: operations["GetPayoutOrder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1555,6 +1579,28 @@ export interface components {
             /** Format: uint32 */
             version: number;
         };
+        PayoutOrderEntryResponse: {
+            /** Format: uuid */
+            memberId: string;
+            memberName: string;
+            /** Format: int32 */
+            position: number;
+            /** Format: int64 */
+            amountInCents: number;
+            /** Format: date-time */
+            payoutDateUtc: string;
+            /** @enum {string} */
+            status: "next" | "upcoming" | "paid" | "unknown";
+        };
+        PayoutOrderResponse: {
+            /** Format: uuid */
+            stokvelId: string;
+            /** Format: uuid */
+            cycleId: string;
+            /** Format: int32 */
+            cycleNumber: number;
+            entries: components["schemas"]["PayoutOrderEntryResponse"][];
+        };
     };
     responses: never;
     parameters: never;
@@ -1563,4 +1609,49 @@ export interface components {
     pathItems: never;
 }
 export type $defs = Record<string, never>;
-export type operations = Record<string, never>;
+export interface operations {
+    GetPayoutOrder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stokvelId: string;
+                cycleId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Payout rotation */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutOrderResponse"];
+                };
+            };
+            /** @description Unauthenticated */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Stokvel or cycle not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+}

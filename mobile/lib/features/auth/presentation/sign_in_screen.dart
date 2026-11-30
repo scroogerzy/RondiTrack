@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/network/failure.dart';
 import '../auth_session.dart';
@@ -138,6 +139,32 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               FilledButton(
                 onPressed: _loading ? null : _signIn,
                 child: Text(_loading ? 'Signing in...' : 'Sign in'),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: _loading
+                    ? null
+                    : () async {
+                        final location = Uri(
+                          path: '/register',
+                          queryParameters: {
+                            if (widget.from != null) 'from': widget.from!,
+                          },
+                        ).toString();
+                        final registeredEmail = await context.push<String>(
+                          location,
+                        );
+                        if (!mounted || registeredEmail == null) return;
+                        _email.text = registeredEmail;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Account created. Sign in with your new account.',
+                            ),
+                          ),
+                        );
+                      },
+                child: const Text('Create an account'),
               ),
             ],
           ),

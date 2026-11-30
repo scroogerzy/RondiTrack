@@ -55,16 +55,17 @@ class PayoutOrderScreen extends ConsumerWidget {
                 FilledButton.icon(
                   onPressed: () async {
                     try {
-                      await ref.read(rondiApiProvider).recordPayout(
-                        stokvelId: stokvelId,
-                        cycleId: cycleId,
-                      );
+                      await ref
+                          .read(rondiApiProvider)
+                          .recordPayout(stokvelId: stokvelId, cycleId: cycleId);
                       ref.invalidate(payoutOrderProvider(key));
                       ref.invalidate(stokvelDetailProvider(stokvelId));
                       ref.invalidate(homeControllerProvider);
                       if (context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Payout recorded successfully.')),
+                          const SnackBar(
+                            content: Text('Payout recorded successfully.'),
+                          ),
                         );
                       }
                     } catch (error) {

@@ -1,1 +1,1 @@
-{"APP_ENV":"dev","API_BASE_URL":"https://dev-api.example.invalid"}
+{"APP_ENV":"dev","API_BASE_URL":"https://dev-api.example.invalid","REFRESH_COOKIE_NAME":"refresh_token"}

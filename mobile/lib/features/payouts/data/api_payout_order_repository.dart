@@ -14,20 +14,20 @@ class ApiPayoutOrderRepository implements PayoutOrderRepository {
   Future<PayoutOrder?> load(String stokvelId, String cycleId) async {
     try {
       final json = await api.payoutOrder(stokvelId, cycleId);
-      final entries = (json['entries'] as List? ?? []).whereType<Map>().map((
-        raw,
-      ) {
-        final item = Map<String, dynamic>.from(raw);
-        return PayoutOrderEntry(
-          memberId: item['memberId'] as String,
-          memberName: item['memberName'] as String,
-          position: (item['position'] as num).toInt(),
-          amount: Cents((item['amountInCents'] as num).toInt()),
-          payoutDateUtc: DateTime.parse(item['payoutDateUtc'].toString())
-              .toUtc(),
-          status: PayoutStatus.fromApi(item['status']?.toString() ?? ''),
-        );
-      }).toList();
+      final entries = (json['entries'] as List? ?? [])
+          .whereType<Map<String, dynamic>>()
+          .map((item) {
+            return PayoutOrderEntry(
+              memberId: item['memberId'] as String,
+              memberName: item['memberName'] as String,
+              position: (item['position'] as num).toInt(),
+              amount: Cents((item['amountInCents'] as num).toInt()),
+              payoutDateUtc: DateTime.parse(item['payoutDateUtc'].toString())
+                  .toUtc(),
+              status: PayoutStatus.fromApi(item['status']?.toString() ?? ''),
+            );
+          })
+          .toList();
 
       return PayoutOrder(
         stokvelId: json['stokvelId'] as String,

@@ -2,7 +2,11 @@
 // ignore_for_file: cascade_invocations
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../../support/fake_auth_session.dart';
+import '../../support/fake_invite_repository.dart';
+
+import 'package:ronditrack_mobile/features/invites/data/invite_repository.dart';
 import 'package:ronditrack_mobile/features/auth/auth_session.dart';
 import 'package:ronditrack_mobile/app/app.dart';
 import 'package:ronditrack_mobile/core/config/app_config.dart';
@@ -15,7 +19,7 @@ void main() {
       ProviderScope(
         retry: (count, error) => null,
         overrides: [
-        authSessionProvider.overrideWith(FakeAuthSessionController.new),
+          authSessionProvider.overrideWith(FakeAuthSessionController.new),
           appConfigProvider.overrideWithValue(
             AppConfig('dev', Uri.parse('http://localhost')),
           ),
@@ -44,6 +48,7 @@ void main() {
         appConfigProvider.overrideWithValue(
           AppConfig('dev', Uri.parse('http://localhost')),
         ),
+        inviteRepositoryProvider.overrideWithValue(FakeInviteRepository()),
       ],
     );
     final router = container.read(appRouterProvider);
@@ -66,7 +71,7 @@ void main() {
       ProviderScope(
         retry: (count, error) => null,
         overrides: [
-        authSessionProvider.overrideWith(FakeAuthSessionController.new),
+          authSessionProvider.overrideWith(FakeAuthSessionController.new),
           appConfigProvider.overrideWithValue(
             AppConfig('dev', Uri.parse('http://localhost')),
           ),
@@ -98,7 +103,7 @@ void main() {
       ProviderScope(
         retry: (count, error) => null,
         overrides: [
-        authSessionProvider.overrideWith(FakeAuthSessionController.new),
+          authSessionProvider.overrideWith(FakeAuthSessionController.new),
           appConfigProvider.overrideWithValue(
             AppConfig('dev', Uri.parse('http://localhost')),
           ),
